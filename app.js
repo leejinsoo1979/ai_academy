@@ -251,6 +251,7 @@ function directory(cat,idx){
 }
 
 function internal(path){
+ if(path.startsWith(academyUrl+'?section='))return aboutAcademy();
  const [base,filter]=path.split('&track=');
  const page=pages.get(base);
  const idx=departments.findIndex(d=>d[3]===base);
@@ -265,18 +266,14 @@ function internal(path){
   const dept=cat===0?(section===0&&/빅데이터/.test(title)?4:[6,3,4,7][section]):departments.findIndex(d=>d[4]===cat&&(d[5]===undefined||d[5]===section));
   return detail(page,dept);
  }
- if(cat===6||base.endsWith('location.asp')){
+ if(cat===6){
   const topic=base.includes('reser')?5:base.includes('ncs.')?3:base.includes('timetable')?2:0;
   return `<section class="wrap support"><div>${label('CONTACT')}<h1>${title}</h1><p>강남 캠퍼스<br>${gangnamAddress}</p>${phone()}</div>${consultation('',topic)}</section>`+faqSection();
  }
  if(cat===7)return banner('FOR BUSINESS','우리 팀에 맞는 AI 교육','업무에 필요한 기술을 고르고 팀 프로젝트와 실습 내용을 함께 설계하세요.','feature2',callBtn)+curriculum();
  if(cat===4&&section===2)return banner('PROJECTS',title,'아이디어를 구현한 서비스와 기술을 살펴보세요.','dept6')+showcase(true);
- if(cat===4||cat===5){
-  const academy=cat===4;
-  const text=academy?'첫 코드부터 AI 서비스 개발까지, 강남에서 시작하는 실습 중심 IT 교육.':'분야별 학습 사례와 결과물을 살펴보세요. 행사와 운영 소식은 대표번호로 문의해 주세요.';
-  return banner(academy?'ACADEMY':'COMMUNITY',base===menu[4][1]?'NEXT:LABS':title,text,academy?'feature2':'dept8')+
-   (academy?`<section class="wrap related">${intro('ACADEMY','학원 안내')}${links([['오시는 길','/2025/academy/location.asp'],['취업 준비 이야기','/stories'],['기업 맞춤 교육',menu[7][1]],['수강 상담',menu[6][1]]])}</section>`:showcase())+showcase(true)+faqSection();
- }
+ if(cat===4)return academyPage(base);
+ if(cat===5)return banner('COMMUNITY',title,'분야별 학습 사례와 결과물을 살펴보세요. 행사와 운영 소식은 대표번호로 문의해 주세요.','dept8')+showcase()+showcase(true)+faqSection();
  if(base.includes('winter_vacation'))return banner('SEASONAL','방학 특강','방학 기간에 집중해서 공부할 과정을 찾아보세요.','winter')+curriculum();
  if(base.endsWith('ai-job.asp'))return banner('CAREER','AI 취업 준비','기술과 프로젝트를 연결해 포트폴리오를 만들어 보세요.','feature0')+showcase(true);
  return banner('NEXT:LABS','페이지를 찾을 수 없어요','찾고 있는 과정을 다시 검색해 보세요.','run/world-0')+curriculum();
@@ -289,7 +286,7 @@ function updateHeader(){
  const current=landmarks.find(node=>node.getBoundingClientRect().top<=Math.max(128,innerHeight*.36));
  if(stopIntro)document.body.classList.toggle('past-intro',$('.journey').getBoundingClientRect().bottom<innerHeight*.9);
  const selected=current?'/'+areas.find(name=>current.classList.contains(name)):activePath;
- header.classList.toggle('solid',document.body.classList.contains('past-intro')||!!$('.support')||(!stopIntro&&scrollY>40));
+ header.classList.toggle('solid',document.body.classList.contains('past-intro')||!!$('.support,.location-head')||(!stopIntro&&scrollY>40));
  for(const link of header.querySelectorAll('nav a')){
   const on=link.hash==='#'+selected;
   if(on!==link.hasAttribute('aria-current')){
@@ -305,12 +302,14 @@ function focusSection(node){
 function render(){
  dialog.close();
  const path=location.hash.slice(1)||'/';
+ const anchor=path.startsWith(academyUrl+'?section=')?academySections.find(([,id])=>path===academyUrl+'?section='+id)?.[1]:null;
  const target=areas.includes(path.slice(1))?path.slice(1):'';
  const landing=!!target||path==='/';
- const category=pages.get(path.split('&track=')[0])?.cat;
+ const category=pages.get(path.split('&track=')[0].split('?section=')[0])?.cat;
  activePath=landing?'/':path.includes('/portfolio/')?'/portfolio':
   ({0:'/boot',4:menu[4][1],5:'/stories',6:'',7:menu[4][1]})[category]??'/curriculum';
- if(!landing||!stopIntro){
+ const keepPage=landing?!!stopIntro:anchor&&$('.about-hero');
+ if(!keepPage){
   stopIntro?.();
   stopIntro=null;
   document.body.classList.toggle('landing',landing);
@@ -321,7 +320,8 @@ function render(){
   if(fundingGroups[index]&&$('.program-list'))markFilter($$('[data-funding]')[index]);
  }
  document.title=landing?'NEXT:LABS | AI · IT 아카데미':$('main h1').textContent+' | NEXT:LABS';
- if(target)focusSection($('.'+target));
+ if(anchor)focusSection(document.getElementById(anchor));
+ else if(target)focusSection($('.'+target));
  else{scrollTo(0,0);main.focus({preventScroll:true})}
  updateHeader();
 }
@@ -347,6 +347,12 @@ document.addEventListener('keydown',e=>{
  }
 });
 document.addEventListener('input',({target})=>{
+ if(target.closest('.lab-window')){
+  const selected=$$('.lab-window input:checked').map(el=>el.value);
+  $('.lab-results').innerHTML=dishResults(selected);
+  $('.lab-body p').textContent=selected.includes('참치')?'재료가 같은 수만큼 부족하면 처음 목록의 순서를 유지해요.':'참치를 선택해 보세요. 어떤 요리가 맨 위로 올라올까요?';
+  return;
+ }
  if(target.type==='search')search(target);
  if(target.closest('.topics')){
   const panel=target.closest('.consult');
@@ -404,4 +410,5 @@ document.addEventListener('click',async e=>{
 addEventListener('resize',updateHeader);
 addEventListener('scroll',updateHeader,{passive:true});
 addEventListener('hashchange',render);
-render();
+
+document.addEventListener('DOMContentLoaded',render,{once:true});
