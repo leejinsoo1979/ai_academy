@@ -82,7 +82,9 @@ function showMenu(i){
  $('.mega').innerHTML=open?`<div>${groupLinks(+i)}</div>`:'';
  $$('nav a').forEach(a=>a.classList.toggle('selected',open && +a.dataset.menu===+i));
 }
-$$('nav a').forEach(a=>['mouseenter','focus'].forEach(e=>a.addEventListener(e,()=>showMenu(a.dataset.menu))));
+$$('nav a').forEach(a=>['mousemove','focus'].forEach(e=>a.addEventListener(e,()=>{
+ if(!a.classList.contains('selected'))showMenu(a.dataset.menu);
+})));
 header.onmouseleave=()=>showMenu();
 $('.utils').onmouseenter=()=>showMenu();
 header.onfocusout=e=>{if(!header.contains(e.relatedTarget))showMenu()};
@@ -157,12 +159,26 @@ function showcase(project=false){
  <div class="arrows"><button data-shift="-1" aria-label="이전 ${project?'프로젝트':'인터뷰'}">${project?'←':'‹'}</button><button data-shift="1" aria-label="다음 ${project?'프로젝트':'인터뷰'}">${project?'→':'›'}</button></div>
  <div class="rail">${items.join('')}</div></section>`;
 }
+function kidsCoding(){
+ return `<section class="among" aria-labelledby="among-heading">
+ <div class="among-inner">
+ <div class="among-info">
+ <img class="among-logo" src="assets/among.svg" alt="A:MONG" width="470" height="70">
+ <h2 id="among-heading">우리 아이 첫 코딩,<br><strong>에이몽과 함께!</strong></h2>
+ <p>블록을 끌어다 연결하면 로켓이 움직여요.<br>내가 만든 동작을 순서도와 파이썬 코드로도<br class="kids-break"> 살펴볼 수 있어요.</p>
+ <div class="among-actions">
+ <a href="https://a-mong.vercel.app/editor?lesson=0" target="_blank" rel="noopener noreferrer" aria-label="우주로 떠나는 로켓 첫 수업 시작하기 (새 창)">첫 수업 시작하기 <span aria-hidden="true">↗</span></a>
+ <a href="https://a-mong.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="에이몽 홈페이지 둘러보기 (새 창)">에이몽 둘러보기 <span aria-hidden="true">↗</span></a>
+ </div>
+ </div>
+ <div class="among-art" aria-hidden="true">
+ <img src="assets/among.webp" alt="" width="620" height="930" loading="lazy">
+ <div class="blocks"><div><span>⚑</span> 클릭했을 때</div><div><b>10</b> 번 반복하기</div><div><b>10</b> 만큼 움직이기</div></div>
+ </div>
+ </div></section>`;
+}
 function home(){
- return `<section class="hero" aria-label="이벤트 배너">
- ${slides.map(([kicker,title,sub,desc,url],i)=>`<a class="slide ${i?'':'active winter'}" href="#${url}" ${i?'inert':''}>
- <picture>${i?'':'<source media="(max-width:768px)" srcset="assets/mobile.webp">'}<img src="assets/${i?'banner'+i:'winter'}.webp" alt="" fetchpriority="${i?'low':'high'}"></picture>
- <div class="copy"><small>${kicker}</small><strong>${title}<span>${sub}</span></strong><p>${desc}</p><div>${i?'과정':'이벤트'} 자세히 보기 <i class="chevron"></i></div></div></a>`).join('')}
- <div class="controls"><button data-action="play" aria-label="일시정지">Ⅱ</button><button data-slide="-1" aria-label="이전 배너"><i class="chevron"></i></button><span><b>1</b> &nbsp;/&nbsp; 9</span><button data-slide="1" aria-label="다음 배너"><i class="chevron"></i></button></div></section>
+ return `${runningIntro()}${kidsCoding()}
  <div class="quick">${shortcuts()}${call}</div>${curriculum()}${bootcamp()}${employment}${showcase()}${showcase(true)}`;
 }
 
@@ -321,45 +337,24 @@ function internal(path){
 }
 
 
-let index=0,timer,playing=!matchMedia('(prefers-reduced-motion: reduce)').matches;
-function restart(){
- clearInterval(timer);
- if(playing&&$('.hero'))timer=setInterval(()=>{
- if(!document.hidden && !dialog.open && !header.classList.contains('expanded'))advance(1);
- },8000);
-}
-function advance(amount){
- const slidesOnPage=$$('.slide');
- index=(index+amount+slidesOnPage.length)%slidesOnPage.length;
- slidesOnPage.forEach((slide,i)=>{
- slide.inert=i!==index;
- slide.classList.toggle('active',index===i);
- });
- $('.controls b').textContent=index+1;
- restart();
-}
-function playback(){
- const control=$('[data-action=play]');
- control.textContent=playing?'Ⅱ':'▶';
- control.setAttribute('aria-label',playing?'일시정지':'재생');
- restart();
-}
+let stopIntro;
 function render(){
- const path=location.hash.slice(1)||'/';
+ const showKids=location.hash==='#/among';
+ const path=showKids?'/':location.hash.slice(1)||'/';
  clearInterval(interviewTimer);
  dialog.close();
  showMenu();
- clearInterval(timer);
- index=0;
+ stopIntro?.();
+ stopIntro=undefined;
+ document.body.classList.toggle('landing',path==='/');
  $('main').innerHTML=path==='/'?home():internal(path);
- const pageTitle=$('main h1')?.innerText.replaceAll('\n',' ');
+ const pageTitle=path!=='/' && $('main h1')?.innerText.replaceAll('\n',' ');
  document.title=pageTitle?(pageTitle.includes('NEXT:LABS')?pageTitle:pageTitle+' | NEXT:LABS'):'NEXT:LABS | AI · IT 아카데미';
  calendar();
  header.classList.toggle('light',!!$('.directory,.finder'));
  $$('main .fee').forEach(refreshSubjects);
- const hero=$('.hero');
- if(hero){
- playback();
+ if(path==='/'){
+ stopIntro=mountIntro();
  interviewTimer=setInterval(()=>{
  const stories=$('.stories');
  if(stories&&!document.hidden&&!dialog.open&&!stories.matches(':hover, :focus-within')&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
@@ -367,17 +362,13 @@ function render(){
  if(bottom>0&&top<innerHeight)$('[data-shift="1"]',stories).click();
  }
  },3600);
- let x=0,y=0;
- hero.ontouchstart=e=>{x=e.touches[0].clientX;y=e.touches[0].clientY};
- hero.ontouchend=e=>{
- const delta=e.changedTouches[0].clientX-x;
- if(Math.abs(delta)>45 && Math.abs(delta)>Math.abs(e.changedTouches[0].clientY-y))advance(delta<0?1:-1);
- };
  }
- scrollTo(0,0);onScroll();
+ if(showKids)$('.among').scrollIntoView({behavior:'instant'});
+ else scrollTo(0,0);
+ onScroll();
 }
 function mobileMenu(){
- popup(logo,'<div class="drawerQuick">'+shortcuts()+'</div>'+menu.map(([name,url,groups],i)=>groups.length?`<details><summary>${name}</summary><a href="#${url}">${name} 전체보기 &nbsp; ›</a>${groupLinks(i)}</details>`:topLink(name,url)).join('')+`<h4>가까운 지점 홈페이지 바로가기</h4><div class="branchList">${branches.map(([n],i)=>`<button data-branch="${i}">${n}</button>`).join('')}</div><a class="primary" href="tel:${mainPhone}">${mainPhone}　전화 상담</a>`,'drawer');
+ popup(logo,'<div class="drawerQuick">'+shortcuts()+'</div><a href="https://a-mong.vercel.app/" target="_blank" rel="noopener noreferrer">어린이 블록 코딩 · 에이몽 ↗</a>'+menu.map(([name,url,groups],i)=>groups.length?`<details><summary>${name}</summary><a href="#${url}">${name} 전체보기 &nbsp; ›</a>${groupLinks(i)}</details>`:topLink(name,url)).join('')+`<h4>가까운 지점 홈페이지 바로가기</h4><div class="branchList">${branches.map(([n],i)=>`<button data-branch="${i}">${n}</button>`).join('')}</div><a class="primary" href="tel:${mainPhone}">${mainPhone}　전화 상담</a>`,'drawer');
 }
 document.addEventListener('click',e=>{
  if(e.target===dialog && !e.target.closest('form') && (e.offsetX<0 || e.offsetY<0 || e.offsetX>dialog.offsetWidth || e.offsetY>dialog.offsetHeight)){dialog.close();return}
@@ -388,7 +379,6 @@ document.addEventListener('click',e=>{
  showMenu();dialog.close();
  if(el.hash===location.hash)scrollTo(0,0);
  }
- if('slide' in data)advance(+data.slide);
  if('fee' in data)openFee(+data.fee);
  if('day' in data){calendarDate.setDate(calendarDate.getDate()+Number(data.day));calendar()}
  if('branch' in data){
@@ -418,7 +408,6 @@ document.addEventListener('click',e=>{
  }
  switch(data.action){
  case 'dismiss':$('.promotion').remove();break;
- case 'play':playing=!playing;playback();break;
  case 'list':$('.finder input').value='';searchRegular();break;
  case 'menu':mobileMenu();break;
  case 'branch':popup('전국지점 안내',locations(true));break;

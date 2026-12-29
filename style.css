@@ -14,7 +14,7 @@ i,em{font-style:normal}
 svg{width:1em;height:1em;flex:none}
 .symbols,.utils b,.utils a,[data-action=menu],.bottom,footer .customer,.curriculum .pill{display:none}
 .promotion{height:var(--promo);background:#0e142e;color:white;position:relative;display:flex;align-items:center;justify-content:center;font-size:15px;font-weight:700}
-.promotion a,.bar,nav,.utils,.utils button,.logo,.controls,.quick,.inquiry,.arrows,.footBody>div{display:flex;align-items:center}
+.promotion a,.bar,nav,.utils,.utils button,.logo,.quick,.inquiry,.arrows,.footBody>div{display:flex;align-items:center}
 .promotion b{color:#ff8f9d}
 .promotion strong{color:#a7bcff}
 .promotion span+span{border-left:1px solid #ffffff4f;margin:0 15px;padding-left:15px;line-height:1}
@@ -49,26 +49,6 @@ nav em,.quick em{position:absolute;top:4px;left:50%;transform:translateX(-50%);f
 .mega>div>div>a{color:#555;font-weight:400}
 .mega a:hover,.mega button:hover{color:#2050cb}
 .expanded+.shade{position:fixed;inset:0;background:#0009;z-index:21;pointer-events:none}
-.hero{width:100%;position:relative;background:#101b36;aspect-ratio:8/3;overflow:hidden;isolation:isolate;color:white;touch-action:pan-y}
-.slide,.slide picture,.slide img,.slide:after{position:absolute;inset:0;width:100%;height:100%}
-.slide{opacity:0;transition:opacity .55s;pointer-events:none}
-.slide.active{opacity:1;pointer-events:auto;z-index:1}
-.slide:after{content:"";background:linear-gradient(#050f29a6,transparent 27%)}
-.copy,.controls{position:absolute;left:max(12.4%,50% - 640px);z-index:2}
-.copy{top:50%;transform:translateY(-50%);text-shadow:0 2px 15px #09152c55}
-.copy small{font-size:clamp(14px,1.18vw,24px);font-weight:600;letter-spacing:.02em}
-.copy strong{display:block;font-size:4.2vw;font-weight:900;line-height:1.06;letter-spacing:-.05em;margin:.14em 0}
-.copy span{display:block}
-.winter strong{font-size:4.9vw;color:#fffce1}
-.winter strong span{font-size:1.13em;letter-spacing:-.028em;background:linear-gradient(white 0%,#e4f5ff 22%,#9fc2ea 50%,#ffffcf 90%);background-clip:text;color:transparent;-webkit-text-stroke:1.1px white;filter:drop-shadow(0 0 8px #98c5ff88);text-shadow:none}
-.copy p{font-size:1.52vw;font-weight:500;margin-top:.45em}
-.copy p b{color:#fff5aa;font-size:1.22em}
-.copy>div{display:none}
-.controls{bottom:16%;gap:1.35vw;font-size:1.2vw;font-weight:600}
-.controls button{display:grid;place-items:center;width:2.7vw;height:2.7vw}
-.controls button:first-child{border:3px solid #ffffffad;border-radius:50%;background:#ffffff18;font-weight:900}
-.controls [data-slide="-1"]{transform:rotate(180deg)}
-.controls b{color:#60aaff}
 aside{position:fixed;right:30px;top:16%;width:80px;text-align:center;border-radius:13px;overflow:hidden;background:white;box-shadow:0 5px 30px #0001;z-index:16;color:#555}
 aside>b{display:block;font-size:13px;padding:16px 0;line-height:20px;color:white;background:#263641}
 aside button,aside a{margin:auto;width:54px;border-bottom:1px solid #e9e9e9;padding:9px 0 10px;font-size:12px;font-weight:500}
@@ -256,10 +236,6 @@ main>.boot:last-child,main>.curriculum:last-child{margin-bottom:110px}
  .grid{gap:16px}.thumb b{font-size:21px}.portfolio:before{display:none}
  .heading h2{font-size:44px}
  .quick button{min-width:102px}
- .hero{min-height:375px}
- .controls{font-size:16px;bottom:10%}
- .controls button{width:34px;height:34px}
- .copy{top:52%}
  .inquiry{padding:32px;gap:20px}
  .footBody{padding-bottom:110px}
  .footBody>button{bottom:180px}
@@ -287,18 +263,7 @@ main>.boot:last-child,main>.curriculum:last-child{margin-bottom:110px}
  .bar{padding:0 4% 0 5.1%;gap:5px}
  .utils{font-size:12px}
  .utils [data-action=call]{padding:6px 10px;gap:5px}
- .hero{aspect-ratio:1;min-height:0}
- .slide:not(.winter) img{object-position:71%}
- .slide:not(.winter):after{background:linear-gradient(90deg,#041329df,transparent 90%),linear-gradient(#050f29ad,transparent 30%)}
- .copy{top:49%;left:7.5%;max-width:56%}
- .copy small{font-size:2.7vw;letter-spacing:-.025em}
- .copy strong{font-size:8.6vw;line-height:1.15}
- .winter .copy strong{font-size:13vw;line-height:1.08;margin:0}
- .winter .copy strong span{font-size:1.27em}
- .copy p{font-size:3.5vw;margin:1.6vw 0 3.5vw}
- .copy>div{display:flex;align-items:center;justify-content:space-around;border:1px solid #fffc;border-radius:40px;width:32vw;height:9.5vw;font-size:2.6vw;background:#09102545}
- .copy>div i{border-width:1px 1px 0 0}
- .controls,.quick .customer,.chips{display:none}
+ .quick .customer,.chips{display:none}
  .quick{padding:44px 12px 58px}
  .quick button{min-width:0;flex:1;font-size:clamp(11px,3.25vw,15px)}
  .quick svg{height:50px;width:50px;margin:0 auto 14px}
@@ -516,7 +481,5 @@ main>.boot:last-child,main>.curriculum:last-child{margin-bottom:110px}
 }
 /* On square screens keep the speaker to the right of the caption. */
 @media(max-width:768px){
- .slide:not(.winter) img[src$="banner2.webp"]{object-position:59% center}
- .slide:has(img[src$="banner2.webp"]) .copy p{max-width:39vw}
  .subhead[style*="dept8.webp"]{background-position:70% center}
 }
