@@ -1,10 +1,5 @@
 // Academy overview and sample lesson
 const academyUrl=menu[4][1];
-const academySections=[
- ['수업 갤러리','classroom'],['GlowUS','glowus'],['교육 방식','mission'],['과정 찾기','paths'],
- ['코딩 체험','lesson'],['기업교육','business'],['자주 묻는 질문','questions'],['오시는 길','campus']
-];
-const academyLink=key=>'#'+academyUrl+'?section='+key;
 const ingredients=['밥','달걀','김치','참치','김'];
 const dishes=[
  ['달걀볶음밥',['밥','달걀']],
@@ -125,13 +120,16 @@ const glowDocs=[
  ['getting-started','Works에서 실행하기','Works에서 직원을 선택해 일을 맡기고 실행 기록과 승인 내역을 확인합니다.']
 ];
 const glowLink=(text,path='')=>`<a href="${glowBase}${path}" target="_blank" rel="noopener noreferrer">${text} ↗</a>`;
-function glowTeaser(){
- return `<section class="wrap glow-teaser">
- <div><small>AI WORKSPACE　/　U:ABLE</small><h2>GlowUS</h2><h3>혼자 일해도, AI 직원과 한 팀으로</h3>
- <p>고객 문의를 읽는 영업 담당부터 소개 페이지를 만드는 제작 담당까지. 역할을 나누고 내가 승인할 단계를 정해 보세요.</p>
- ${btn('AI 팀 운영 체험',`href="${academyLink('glowus')}"`,'white')}</div>
- <figure><img loading="lazy" src="assets/classroom/team.webp" srcset="assets/classroom/team-sm.webp 720w, assets/classroom/team.webp 1320w" sizes="(max-width:940px) 92vw, 625px" width="1536" height="1024" alt="테이블 위에 업무 카드를 놓고 작업 순서를 정하는 워크숍"><figcaption>AI로 만든 수업 예시</figcaption></figure>
- </section>`;
+function academyServices(){
+ return `<section class="wrap ac-services">${intro('ACADEMY SERVICES','아카데미 제공 서비스')}
+ <div class="service-pair">
+ <a href="academy/glowus.html"><img loading="lazy" src="assets/classroom/team-sm.webp" alt=""><div><small>AI 에이전트 제작·운영 시스템</small><h3>GlowUS</h3>
+ <p>AI 직원에게 역할과 권한을 주고, 주문 접수부터 검수까지 연결해 보세요.</p>
+ <b>AI 직원 설계하기 ${arrow}</b></div></a>
+ <a href="academy/among.html"><img loading="lazy" src="assets/among.webp" alt=""><div><small>초·중학생용 코딩 앱</small><h3>에이몽</h3>
+ <p>블록으로 로켓을 움직이고 같은 동작을 순서도와 파이썬으로 비교해 보세요.</p>
+ <b>앱과 소개 영상 보기 ${arrow}</b></div></a>
+ </div></section>`;
 }
 function glowLab(){
  return `<section class="wrap glow-area" id="glowus">
@@ -140,7 +138,7 @@ function glowLab(){
  <h3>나만의 AI 팀을 운영하는 작업 공간</h3>
  <p>GlowUS는 U:ABLE Labs가 개발한 AI 에이전트 제작·운영 시스템입니다. 직원마다 이름과 역할을 부여하고, 기억할 정보와 도구 권한을 정해 업무를 연결합니다. 대표는 업무 범위를 정하고 중요한 결정을 직접 내립니다.</p>
  <p>1인 창업 수업 예시로 도자기 공방에서 받은 주문을 처리해 보세요. 사진이 빠지거나 근거 없는 문구가 들어오면 누구에게 돌려보내야 할까요?</p>
- <div class="glow-out">${glowLink('GlowUS 열기')}<a href="#${academyUrl}?section=designer">직원 설계하기 ↓</a></div></div>
+ <div class="glow-out">${glowLink('GlowUS 열기')}<a href="academy/glowus.html#designer">직원 설계하기 ↓</a></div></div>
  <div class="order-sim">
  <div class="order-name"><b>도자기 공방 · 주문 #017</b><small>모의 실습</small></div>
  <p>“흰 머그잔의 소개 페이지를 만들어 주세요. 가격은 18,000원이고 주문 후 3일 이내에 발송합니다.”</p>
@@ -294,12 +292,11 @@ function aboutAcademy(){
  return `<section class="banner about-hero">
  <div class="wrap">${label('NEXT:LABS　/　ACADEMY')}<h1>내가 만드는 AI, <br>내가 정하는 일의 방식</h1>
  <p>초등학생의 첫 로봇부터 1인 기업의 AI 직원까지. <br>강남 NEXT:LABS에서 직접 설계하고 시험하며 <br>내 생활과 일에 쓰는 에이전트를 만듭니다.</p>
- <div class="actions">${btn('수업 들여다보기',`href="${academyLink('classroom')}"`,'white')}${btn('GlowUS 체험',`href="${academyLink('glowus')}"`,'glass')}</div></div>
+ <div class="actions">${btn('수업 들여다보기',`href="${academyLink('classroom')}"`,'white')}${btn('제공 서비스',`href="${academyLink('services')}"`,'glass')}</div></div>
  <small class="photo-caption">AI로 만든 강의 예시</small></section>
- <nav aria-label="아카데미 목차" class="about-nav wrap">${academySections.map(([title,key])=>`<a href="${academyLink(key)}">${title}</a>`).join('')}</nav>
  <div class="wrap class-facts">
  ${[['독립 교육과정',agentCourses.length,'개'],['전체 수업 합계',agentCourses.reduce((n,c)=>n+c.rows.length,0),'회'],['과정별 기간','8–16','주'],['주 1회 수업 시간','60–120','분']].map(([x,n,u])=>`<div><b>${n}<small>${u}</small></b>${x}</div>`).join('')}</div>
- ${classGallery()}${glowLab()}${teachingExamples()}${learningGuide()}${sampleLesson()}${companyClass()}${academyFaq()}${campus()}`;
+ <section class="wrap ac-index">${intro('EXPLORE','아카데미 둘러보기')}<div>${academyDirectory.slice(1).map(([key,title,desc])=>`<a href="${academyLink(key)}"><b>${title} ${arrow}</b><p>${desc}</p></a>`).join('')}</div></section>`;
 }
 
 
@@ -324,4 +321,25 @@ function academyPage(path){
  return banner(career?'CAREER':'ACADEMY',title,desc+(art?'<br><small>AI로 만든 수업 예시 이미지</small>':''),art?'classroom/'+art:'feature2',btn(next[0],`href="#${next[1]}"`,'white')+callBtn)+
  (items.length?`<section class="wrap related">${intro('CHECKLIST',career?'포트폴리오 체크리스트':'상담 전 확인할 내용')}<ol>${items.map((item,i)=>`<li><small>0${i+1}</small>${item}</li>`).join('')}</ol></section>`:'')+
  (career?showcase():campus());
+}
+
+function legacyAcademyUrl(path){
+ if(path==='/among')return academyLink('among');
+ if(path==='/2025/academy/location.asp')return academyLink('campus');
+ if(path===academyUrl)return academyLink('index');
+ if(!path.startsWith(academyUrl+'?section='))return '';
+ const key=path.split('=')[1];
+ if(key==='designer')return academyLink('glowus')+'#designer';
+ return academyLink([...academyDirectory,...servicePages].some(([id])=>id===key)?key:'index');
+}
+function academyContent(key){
+ if(key==='index')return aboutAcademy();
+ const renderers={mission:teachingExamples,classroom:classGallery,services:academyServices,paths:learningGuide,
+  lesson:sampleLesson,business:companyClass,questions:academyFaq,campus,glowus:glowLab,among:kidsCoding};
+ const service=servicePages.find(([id])=>id===key);
+ const title=(service||academyDirectory.find(([id])=>id===key))[1];
+ const trail=service?'<a href="academy/services.html">제공 서비스</a> / ':'';
+ return `<div class="wrap ac-crumbs"><a href="academy/index.html">아카데미</a> / ${trail}<h1>${title}</h1></div>
+ ${renderers[key]()}
+ <div class="wrap ac-return">${btn(service?'제공 서비스 모두 보기':'아카데미 홈',service?'href="academy/services.html"':'href="academy/index.html"','outline')}${callBtn}</div>`;
 }

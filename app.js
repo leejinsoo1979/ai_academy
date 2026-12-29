@@ -63,8 +63,8 @@ function kidsCoding(){
  <div class="among-inner">
  <div class="among-info">
  <img class="among-logo" src="assets/among.svg" alt="A:MONG" width="470" height="70">
- <h2 id="among-heading">우리 아이 첫 코딩,<br><strong>에이몽과 함께!</strong></h2>
- <p>블록을 끌어다 연결하면 로켓이 움직여요.<br>내가 만든 동작을 순서도와 파이썬 코드로도<br class="kids-break"> 살펴볼 수 있어요.</p>
+ <h2 id="among-heading">초·중학생을 위한<br><strong>코딩 앱 에이몽</strong></h2>
+ <p>초등학생은 블록을 연결해 로켓을 움직이고,<br>중학생은 같은 동작을 순서도와 파이썬 코드로<br class="kids-break"> 비교하며 반복문을 익혀요.</p>
  <div class="among-actions">
  <a href="https://a-mong.vercel.app/editor?lesson=0" target="_blank" rel="noopener noreferrer" aria-label="우주로 떠나는 로켓 첫 수업 시작하기 (새 창)">첫 수업 시작하기 <span aria-hidden="true">↗</span></a>
  <a href="https://a-mong.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="에이몽 홈페이지 둘러보기 (새 창)">에이몽 둘러보기 <span aria-hidden="true">↗</span></a>
@@ -79,7 +79,7 @@ function kidsCoding(){
  <section class="wrap among-film" aria-labelledby="film-title">
  <div>${label('A:MONG　/　00:55')}<h2 id="film-title">상상이 코드가 되는 <br>55초</h2>
  <p>아이의 아이디어가 어떻게 움직이는 작품이 되는지 영상으로 만나 보세요.</p>
- <a href="#/agents/path">초등 첫 프로젝트 살펴보기 ${arrow}</a></div>
+ <a href="#/agents/path">초등 첫 프로젝트 ${arrow}</a> <a href="#/agents/m1">중학생 프로젝트 ${arrow}</a></div>
  <video controls playsinline muted preload="none" poster="assets/lab/among-poster.webp" src="assets/lab/among.mp4" aria-label="에이몽 코딩 프로그램 소개 영상"><a href="assets/lab/among.mp4">영상 열기</a></video>
  </section>`;
 }
@@ -108,23 +108,31 @@ function mountMovie(){
 
 // Shared navigation and components
 const header=$('header'),main=$('main');
-const navItems=[['','홈'],['agents','AI 에이전트'],['curriculum','교육과정'],['boot','국비지원'],['among','에이몽'],['portfolio','프로젝트'],['stories','인터뷰'],[menu[4][1].slice(1),'아카데미']];
+const navItems=[['','홈'],['agents','AI 에이전트'],['curriculum','교육과정'],['boot','국비지원'],['portfolio','프로젝트'],['stories','인터뷰']];
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>';
 const lens='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
 const label=text=>`<small class="label">${text}</small>`;
 const btn=(text,attr,kind='')=>`<a class="action ${kind}" ${attr}>${text}<span>${arrow}</span></a>`;
 const phone=()=>btn(mainPhone,`href="tel:${mainPhone}" aria-label="대표번호 ${mainPhone} 전화 걸기"`,'phone call-main');
-const navLinks=navItems.map(([path,text])=>`${path==='among'?'<a href="#'+menu[4][1]+'?section=glowus">GlowUS</a>':''}<a href="#/${path}">${text}</a>`).join('');
+const navLinks=navItems.map(([path,text])=>`<a href="#/${path}">${text}</a>`).join('');
+const academyKey=document.body.dataset.academy;
+const academyLinks=academyDirectory.map(([key,title])=>{
+ const current=servicePages.some(([id])=>id===academyKey)?'services':academyKey;
+ return `<a href="${academyLink(key)}" ${key===current?'aria-current="page"':''}>${title}</a>`;
+}).join('');
+const academyDrop=`<div class="ac-menu">
+ <button class="ac-toggle" aria-expanded="false" aria-controls="ac-panel">아카데미<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m3 6 5 5 5-5"/></svg></button>
+ <div id="ac-panel" hidden>${academyLinks}</div></div>`;
 const links=arr=>`<div class="linkList">${arr.map(([name,url])=>`<a href="#${url}">${name} ${arrow}</a>`).join('')}</div>`;
 const intro=(en,title,extra='')=>`<div class="section-top"><div>${label(en)}<h2>${title}</h2></div>${extra}</div>`;
 const group=(title,body,open=false)=>`<details ${open?'open':''}><summary>${title}</summary>${body}</details>`;
 const callBtn='<button class="action" data-action="call">수강 상담<span>'+arrow+'</span></button>';
-header.innerHTML=`<div class="runbar">${logo}<nav class="runlinks" aria-label="주 메뉴">${navLinks}</nav>
- <div class="runutils"><a class="kids-link" href="#/among">에이몽</a>
+header.innerHTML=`<div class="runbar">${logo}<nav class="runlinks" aria-label="주 메뉴">${navLinks}${academyDrop}</nav>
+ <div class="runutils">
  <button data-action="call">수강 상담</button>
  <button data-action="menu" aria-label="전체 메뉴" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M8 15h13"/></svg></button></div></div>`;
 $('footer').innerHTML=`<div class="wrap foot"><div class="contact-row"><div>${label('CONTACT')}<h2>어떤 과정이 나에게 맞을까요?</h2><p>수강료와 개강일, 국비지원 여부를 전화나 이메일로 문의하세요.</p></div>${phone()}</div>
- <div class="foot-nav">${logo}<a href="#${menu[4][1]}">아카데미</a><a href="#${menu[4][1]}?section=glowus">GlowUS</a><a href="#/agents">AI 에이전트</a><a href="#/curriculum">교육과정</a><a href="#${menu[7][1]}">기업교육</a><a href="#/2025/academy/location.asp">오시는 길</a><button data-action="privacy">개인정보 안내</button><a href="#/">맨 위로 ↑</a></div>
+ <div class="foot-nav">${logo}<a href="academy/index.html">아카데미</a><a href="#/agents">AI 에이전트</a><a href="#/curriculum">교육과정</a><a href="#${menu[7][1]}">기업교육</a><a href="academy/campus.html">오시는 길</a><button data-action="privacy">개인정보 안내</button><a href="#/">맨 위로 ↑</a></div>
  <address>NEXT:LABS AI · IT 아카데미　 대표 이진수　 <a href="tel:${mainPhone}">${mainPhone}</a>　<a href="mailto:${mainEmail}">${mainEmail}</a><br>${gangnamAddress}</address>
  <p>© NEXT:LABS　 ·　 수업 이미지와 인물은 AI로 제작했습니다. 교육과정과 프로젝트, 인터뷰는 예시이며 실제 개설 여부는 상담으로 확인해 주세요.</p></div>`;
 function popup(title,body,kind=''){
@@ -134,11 +142,36 @@ function popup(title,body,kind=''){
  $('#dialog-title').focus({preventScroll:true});
  dialog.scrollTop=0;
 }
+const acMenu=$('.ac-menu'),acToggle=$('.ac-toggle'),acPanel=$('#ac-panel');
+function toggleAcademy(open){
+ acToggle.setAttribute('aria-expanded',String(open));
+ acPanel.hidden=!open;
+}
+acToggle.onclick=()=>toggleAcademy(acPanel.hidden);
+acToggle.addEventListener('keydown',e=>{
+ if(e.key==='ArrowDown'){
+  e.preventDefault();
+  toggleAcademy(true);
+  $('a',acPanel).focus();
+ }
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&!acPanel.hidden){
+  toggleAcademy(false);
+  acToggle.focus();
+ }
+});
+for(const name of ['click','focusin'])document.addEventListener(name,e=>{
+ if(!acMenu.contains(e.target))toggleAcademy(false);
+});
+window.addEventListener('pageshow',()=>toggleAcademy(false));
 function drawer(){
- const tree=menu.slice(0,-1).map(([name,url,groups])=>groups.length?group(name,
+ const tree=menu.slice(0,-1).map(([name,url,groups],i)=>i===4
+  ?group('추가 안내 및 취업 지원',groups.map(([section,list])=>`<h4>${section}</h4>${links(list)}`).join(''))
+  :groups.length?group(name,
  `<a class="overview" href="#${url}">${name} 전체 보기 ${arrow}</a>`+
  groups.map(([section,list])=>list.length?`<h4>${section}</h4>${links(list)}`:'').join('')):links([[name,url]])).join('');
- popup('전체 메뉴',`<nav class="drawerQuick">${navLinks}</nav>${tree}${phone()}`,'drawer');
+ popup('전체 메뉴',`<nav class="drawerQuick">${navLinks}</nav>${group('아카데미',`<nav class="ac-drawer">${academyLinks}</nav>`,!!academyKey)}${tree}${phone()}`,'drawer');
 }
 
 const tracks=['FUNDING','CREATIVE AI','PROGRAMMING','SECURITY','DATA SCIENCE','CLOUD','WEB & APP','CERTIFICATE'];
@@ -146,7 +179,7 @@ const programGroups=[['전체',[0,1,2,3,4,5,6,7]],['개발',[2,6]],['AI · 데�
 const filters=(list,type)=>`<div class="filters" role="group" aria-label="분야 선택">${list.map(([name],i)=>`<button data-${type}="${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>`;
 const catalog=menu.slice(0,4).flatMap(([type,,groups],cat)=>groups.flatMap(([group,items],idx)=>
  cat===0&&idx===4?[]:items.map(([name,url])=>[cat===3&&idx<2?group+' '+name:name,url,type,group])));
-const uniqueCourses=[['GlowUS · 나만의 AI 팀 설계',menu[4][1]+'?section=glowus','GlowUS','글로우어스 글로우유에스 AI 직원 만들기'],...labCatalog,...new Map(catalog.map(c=>[c[1],c])).values()];
+const uniqueCourses=[['에이몽 · 초중학생 코딩 앱','/among','에이몽','초등 중등 블록 코딩 A:MONG'],['GlowUS · 나만의 AI 팀 설계',menu[4][1]+'?section=glowus','GlowUS','글로우어스 글로우유에스 AI 직원 만들기'],...labCatalog,...new Map(catalog.map(c=>[c[1],c])).values()];
 function finder(hint='과정명이나 기술 검색'){
  return `<div class="finder"><label>${lens}<input type="search" aria-label="교육과정 검색" placeholder="${hint}" autocomplete="off"></label>
  <div class="matches" aria-live="polite"></div></div>`;
@@ -197,7 +230,7 @@ function showcase(project=false){
  <div class="rail">${items.join('')}</div></section>`;
 }
 function home(){
- return runningIntro()+agentExplorer()+glowTeaser()+curriculum()+bootcamp()+kidsCoding()+showcase(true)+showcase()+faqSection();
+ return runningIntro()+agentExplorer()+academyServices()+curriculum()+bootcamp()+showcase(true)+showcase()+faqSection();
 }
 
 const faq=[
@@ -301,7 +334,7 @@ function internal(path){
   const course=courseById.get(path.slice(8));
   if(course)return labCourse(course);
  }
- if(path.startsWith(academyUrl+'?section='))return aboutAcademy();
+
  const [base,filter]=path.split('&track=');
  const page=pages.get(base);
  const idx=departments.findIndex(d=>d[3]===base);
@@ -329,18 +362,17 @@ function internal(path){
  return banner('NEXT:LABS','페이지를 찾을 수 없어요','찾고 있는 과정을 다시 검색해 보세요.','run/world-0')+curriculum();
 }
 
-const areas=navItems.slice(1,-1).map(([name])=>name);
+const areas=navItems.slice(1).map(([name])=>name);
 const navigateSection=name=>{if(location.hash==='#/'+name)render();else location.hash='/'+name};
 let stopIntro,activePath,landmarks=[];
 function updateHeader(){
  const current=landmarks.find(node=>node.getBoundingClientRect().top<=Math.max(128,innerHeight*.36));
  if(stopIntro)document.body.classList.toggle('past-intro',$('.journey').getBoundingClientRect().bottom<innerHeight*.9);
  const selected=current?'/'+areas.find(name=>current.classList.contains(name)):activePath;
- header.classList.toggle('solid',document.body.classList.contains('past-intro')||!!$('.support,.location-head,.lab-page')||(!stopIntro&&scrollY>40));
- const glowBox=selected===menu[4][1]&&$('.glow-area')?.getBoundingClientRect();
- const inGlow=glowBox&&glowBox.top<innerHeight*.4&&glowBox.bottom>innerHeight*.4;
- for(const link of header.querySelectorAll('nav a')){
-  const on=link.hash==='#'+selected+(inGlow?'?section=glowus':'');
+ header.classList.toggle('solid',document.body.classList.contains('past-intro')||!!$('.support,.location-head,.lab-page,.ac-crumbs')||(!stopIntro&&scrollY>40));
+ acToggle.classList.toggle('is-active',!!academyKey||selected===menu[4][1]);
+ for(const link of header.querySelectorAll('.runlinks>a')){
+  const on=!academyKey&&link.hash==='#'+selected;
   if(on!==link.hasAttribute('aria-current')){
    if(on)link.setAttribute('aria-current','location');else link.removeAttribute('aria-current');
   }
@@ -354,31 +386,35 @@ function focusSection(node){
 function render(){
  dialog.close();
  const path=location.hash.slice(1)||'/';
- const anchor=path===academyUrl+'?section=designer'?'designer':path.startsWith(academyUrl+'?section=')?academySections.find(([,id])=>path===academyUrl+'?section='+id)?.[1]:null;
+ if(academyKey){
+  if(!main.children.length||!main.querySelector('section')){
+   main.innerHTML=academyContent(academyKey);
+   if(academyKey==='among')mountMovie();
+  }
+  if(location.hash==='#designer'&&$('#designer'))focusSection($('#designer'));
+  updateHeader();
+  return;
+ }
+ const legacy=legacyAcademyUrl(path);
+ if(legacy){location.replace(legacy);return}
  const target=areas.includes(path.slice(1))?path.slice(1):'';
  const landing=!!target||path==='/';
  const category=pages.get(path.split('&track=')[0].split('?section=')[0])?.cat;
  activePath=landing?'/':path.startsWith('/agents/')?'/agents':path.includes('/portfolio/')?'/portfolio':
   ({0:'/boot',4:menu[4][1],5:'/stories',6:'',7:menu[4][1]})[category]??'/curriculum';
- const keepPage=landing?!!stopIntro:anchor&&$('.about-hero');
+ const keepPage=landing&&!!stopIntro;
  if(!keepPage){
   stopIntro?.();
   stopIntro=null;
   document.body.classList.toggle('landing',landing);
   main.innerHTML=landing?home():internal(path);
-  if(landing){
-   const cleanupIntro=mountIntro(),cleanupMovie=mountMovie();
-   stopIntro=()=>{cleanupIntro();cleanupMovie()};
-  }
+  if(landing)stopIntro=mountIntro();
   landmarks=landing?areas.map(name=>$('.'+name)).reverse():[];
   const index=Number(path.split('&track=')[1]);
   if(fundingGroups[index]&&$('.program-list'))markFilter($$('[data-funding]')[index]);
  }
- document.title=landing?'NEXT:LABS | AI · IT 아카데미':
-  activePath===menu[4][1]&&$('.about-hero')?(['designer','glowus'].includes(anchor)?'GlowUS · AI 직원 설계':'아카데미')+' | NEXT:LABS':
-  $('main h1').textContent+' | NEXT:LABS';
- if(anchor)focusSection(document.getElementById(anchor));
- else if(target)focusSection($('.'+target));
+ document.title=landing?'NEXT:LABS | AI · IT 아카데미':$('main h1').textContent+' | NEXT:LABS';
+ if(target)focusSection($('.'+target));
  else{scrollTo(0,0);main.focus({preventScroll:true})}
  updateHeader();
 }

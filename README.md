@@ -1,6 +1,6 @@
 # NEXT:LABS | AI · IT 아카데미
 
-압축을 푼 뒤 index.html을 브라우저로 열면 됩니다. 설치나 서버 실행은 필요하지 않습니다. 사이트를 옮길 때는 assets 폴더와 HTML, CSS, JS 파일을 함께 복사하세요.
+압축을 푼 뒤 index.html을 브라우저로 열면 됩니다. 설치나 서버 실행은 필요하지 않습니다. 사이트를 옮길 때는 assets와 academy 폴더 및 HTML, CSS, JS 파일을 함께 복사하세요.
 
 ## 구성
 
@@ -25,17 +25,21 @@
 - 과정 상세 또는 상단 수강 상담에서 문의 항목과 희망 시간을 선택하면 전화 상담 메모와 admin@uable.co.kr로 보낼 메일 초안이 만들어집니다. 방문자가 메일 앱에서 직접 발송합니다. 사이트는 입력값을 서버에 전송하지 않습니다.
 - 온라인 접수, 방문 예약 및 결제 시스템은 연결되어 있지 않습니다.
 
-## 아카데미와 GlowUS
+## 아카데미와 제공 서비스
 
-`academy.js`에서 아카데미와 강남 캠퍼스 안내를 관리합니다. `#/2025/academy/centerinfo.asp`의 수업 체험은 선택한 재료에 따라 추가로 필요한 재료가 적은 순서로 메뉴를 정렬합니다. 재료 선택은 서버로 전송하지 않습니다. 상단 연출 이미지는 생성한 가상 인물이며 실제 강사진이나 교실 사진이 아닙니다.
+아카데미 드롭다운의 9개 항목은 각각 독립된 HTML 문서입니다. `academy/services.html`에서 GlowUS와 에이몽의 상세 페이지를 엽니다. 이전 해시 주소도 해당 문서로 이동합니다.
 
-- `#/2025/academy/centerinfo.asp?section=classroom`에서 여섯 가지 수업을 비교할 수 있습니다. 이미지 파일은 assets/classroom에 있고 제작 문구는 image-prompts.md에 있습니다.
-- `#/2025/academy/centerinfo.asp?section=glowus`의 주문 처리는 교육용 시뮬레이션입니다. 직원 설계서는 브라우저에서 작성해 복사합니다. 계정 생성, 외부 전송, 납품이나 결제는 실행하지 않습니다. 실제 제품은 [GlowUS](https://glowus.app/)와 [공식 가이드](https://glowus.app/docs/getting-started)에서 확인할 수 있습니다.
+문서 공통 템플릿은 index.html이며 메뉴·요약 정보는 menu.js의 academyDirectory 및 servicePages에서 관리합니다. 변경 후 `node build-academy.cjs`로 academy 폴더의 HTML 11개를 갱신합니다. 페이지별 화면과 상호작용은 academy.js와 app.js에서 관리합니다.
+
+`academy.js`에서 아카데미와 강남 캠퍼스 안내를 관리합니다. `academy/lesson.html`의 수업 체험은 선택한 재료에 따라 추가로 필요한 재료가 적은 순서로 메뉴를 정렬합니다. 재료 선택은 서버로 전송하지 않습니다. 상단 연출 이미지는 생성한 가상 인물이며 실제 강사진이나 교실 사진이 아닙니다.
+
+- `academy/classroom.html`에서 여섯 가지 수업을 비교할 수 있습니다. 이미지 파일은 assets/classroom에 있고 제작 문구는 image-prompts.md에 있습니다.
+- `academy/glowus.html`의 주문 처리는 교육용 시뮬레이션입니다. 직원 설계서는 브라우저에서 작성해 복사합니다. 계정 생성, 외부 전송, 납품이나 결제는 실행하지 않습니다. 실제 제품은 [GlowUS](https://glowus.app/)와 [공식 가이드](https://glowus.app/docs/getting-started)에서 확인할 수 있습니다.
 - 과정 찾기는 courses.js의 각 수준별 시작 과제를 보여 줍니다. 기업교육 시나리오와 수업 갤러리 설명은 academy.js에서 수정합니다.
 
 ## 에이몽 어린이 블록 코딩
 
-메인 메뉴에서 에이몽을 선택하거나 `#/among` 주소를 열면 [에이몽](https://a-mong.vercel.app/)과 [우주로 떠나는 로켓](https://a-mong.vercel.app/editor?lesson=0) 수업을 새 창에서 열 수 있습니다. 로고와 캐릭터는 에이몽 홈페이지의 `art/among-compact-cream.svg`와 `art/monkey.png`를 사용했습니다.
+아카데미 메뉴에서 제공 서비스를 선택하고 초·중학생용 코딩 앱 에이몽을 열거나 `academy/among.html` 주소를 열면 [에이몽](https://a-mong.vercel.app/)과 [우주로 떠나는 로켓](https://a-mong.vercel.app/editor?lesson=0) 수업을 새 창에서 열 수 있습니다. 로고와 캐릭터는 에이몽 홈페이지의 `art/among-compact-cream.svg`와 `art/monkey.png`를 사용했습니다.
 
 
 ## NEXT:LAB 에이전트 과정

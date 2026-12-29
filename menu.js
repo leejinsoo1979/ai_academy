@@ -542,24 +542,8 @@ const menu = [
     "/2025/academy/centerinfo.asp",
     [
       [
-        "아카데미",
+        "아카데미 안내",
         [
-          [
-            "아카데미 홈",
-            "/2025/academy/centerinfo.asp"
-          ],
-          [
-            "수업 갤러리", "/2025/academy/centerinfo.asp?section=classroom"
-          ],
-          [
-            "GlowUS · AI 직원 설계", "/2025/academy/centerinfo.asp?section=glowus"
-          ],
-          [
-            "내 과정 찾기", "/2025/academy/centerinfo.asp?section=paths"
-          ],
-          [
-            "기업교육", "/2025/academy/centerinfo.asp?section=business"
-          ],
           [
             "기업제휴",
             "/2025/academy/cooperation.asp"
@@ -738,3 +722,21 @@ const menu = [
     []
   ]
 ];
+
+const academyDirectory=[
+ ['index','아카데미 소개','NEXT:LABS에서 일상과 업무에 쓰는 AI 에이전트를 설계하고 시험하는 과정을 소개합니다.'],
+ ['mission','교육 방식','목표를 정하고 예외를 시험한 뒤 판단의 근거를 설명하는 수업 방식입니다.'],
+ ['classroom','수업 갤러리','개념 강의와 개별 지도부터 창업 워크숍과 프로젝트 발표까지 여섯 가지 수업 예시를 확인하세요.'],
+ ['services','제공 서비스','GlowUS AI 에이전트 시스템과 초·중학생용 코딩 앱 에이몽을 소개합니다.'],
+ ['paths','과정 찾기','학습 대상과 경험에 맞춰 열한 가지 교육과정에서 시작 과제를 찾아보세요.'],
+ ['lesson','코딩 체험','재료를 바꾸면서 추천 순서가 달라지는 원리를 실습하세요.'],
+ ['business','기업교육','고객 응대, 회의 관리, 사내 지식 공유를 주제로 기업교육을 설계합니다.'],
+ ['questions','자주 묻는 질문','준비물과 수업 방식, 개강 및 수강 상담에 관한 안내입니다.'],
+ ['campus','오시는 길','서울 강남구 언주로97길 7, 3~5F 강남 캠퍼스의 위치와 연락처를 확인하세요.']
+];
+const servicePages=[
+ ['glowus','GlowUS','나만의 AI 에이전트를 만들고 여러 직원의 업무를 연결하는 AI 에이전트 제작·운영 시스템입니다.'],
+ ['among','에이몽','초등학생과 중학생이 블록, 순서도, 파이썬을 함께 보며 배우는 코딩 앱입니다.']
+];
+const academyLink=key=>'academy/'+key+'.html';
+if(typeof module!=='undefined')module.exports={academyDirectory,servicePages,academyLink};

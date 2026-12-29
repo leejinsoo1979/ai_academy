@@ -74,7 +74,7 @@ function labCourse(c){
  </section>
  <section class="wrap lab-proof"><div>${label('FINAL TEST')}<h2>마지막 실습</h2><p>${c.test}</p></div>
  <div>${label('GROUND RULES')}<h2>수업에서 지킬 약속</h2><p>${c.control}</p></div></section>
- <div class="wrap lab-end">${btn('다른 과정 보기','href="#/agents"','outline')}${['path','city'].includes(c.id)?btn('에이몽 첫 코딩','href="#/among"'):''}${['office','founder','mentor','research'].includes(c.id)?btn('GlowUS 체험',`href="${academyLink('glowus')}"`,'outline'):''}${callBtn}</div>
+ <div class="wrap lab-end">${btn('다른 과정 보기','href="#/agents"','outline')}${['path','city','m1','m2','m3'].includes(c.id)?btn('에이몽 코딩 앱','href="academy/among.html"'):''}${['office','founder','mentor','research'].includes(c.id)?btn('GlowUS 체험',`href="${academyLink('glowus')}"`,'outline'):''}${callBtn}</div>
  </article>`;
 }
 document.addEventListener('click',e=>{
