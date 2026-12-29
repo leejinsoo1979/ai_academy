@@ -12,9 +12,9 @@ function runningIntro(){
  <div class="landscapes" aria-hidden="true">${chapters.map((_,i)=>`<img src="assets/run/world-${i}.webp" alt="" fetchpriority="${i?'low':'high'}" class="${i?'':'here'}">`).join('')}</div>
  <canvas class="trail" aria-hidden="true"></canvas>
  <div class="chaser" aria-hidden="true">
-  <span></span><canvas class="fox" width="680" height="996"></canvas>
-  <canvas class="wake" width="142" height="208"></canvas>
-  <canvas class="spray" width="568" height="290"></canvas>
+  <span></span><canvas class="fox" width="960" height="996"></canvas>
+  <canvas class="wake" width="200" height="208"></canvas>
+  <canvas class="spray" width="800" height="290"></canvas>
  </div>
  <div class="runbar">
  ${logo}
@@ -48,94 +48,129 @@ function mountIntro(){
  const options={signal:controller.signal};
  const runner=$('.fox'), ctx=runner.getContext('2d');
  const wake=$('.wake').getContext('2d'), spray=$('.spray').getContext('2d');
- const surface=groundSurface();
- const sky=$('.landscapes');
- const sheet=new Image();
+ const sky=$('.landscapes'),chaser=$('.chaser');
  const trail=$('.trail'), fx=trail.getContext('2d');
- let scene=0,paused=media.matches,visible=true,raf,elapsed=0,last=0,width,height;
- const play=$('.motion');
- const particles=Array.from({length:395},()=>({
+ const particles=Array.from({length:480},()=>({
   start:Math.random(),side:Math.random()*2-1,glint:Math.random(),size:.3+Math.random()
  }));
+ const drawRoad=sprintRoad(fx,particles);
+ const play=$('.motion');
+ const views=new Map();
+ const angles=[0,24,48,74];
+ const strideRate=3.25; // full gait cycles per second
+ const chapterSeconds=6.4;
+ let scene=0,previous=0,paused=media.matches,visible=true,raf,last=0,width,height;
+ let time=0,distance=0,changedAt=-1,autoAt=chapterSeconds,scrollChapter=-1;
+ let steer=0,lane=0,aim=0,manualUntil=0,orbit=0;
+ let drag,key=0,insideCTA=false,revealing=false;
 
- // Project ground flecks from the vanishing point towards the camera.
- function drawGround(t){
-  fx.clearRect(0,0,width,height);
-  const horizon=height*.57;
-  const warm=scene===1||scene===2;
-  surface(fx,width,height,t,warm);
-  fx.lineCap='round';
-  for(const p of particles){
-   const z=(p.start+t*.77)%1;
-   const depth=.21/(1.21-z);
-   const x=width*.5+p.side*width*depth;
-   const y=horizon+height*.48*depth;
-   const streak=depth*depth*p.size;
-   fx.globalAlpha=Math.min(.28,depth*.53)*Math.min(1,width/680)*(1-z**18);
-   fx.strokeStyle=warm&&p.glint<.6?'#ad7141':'#fff';
-   fx.lineWidth=.5+streak*3;
-   fx.beginPath();
-   fx.moveTo(x,y);
-   fx.lineTo(x+(x-width*.5)*.25*streak,y+(y-horizon)*.25*streak);
-   fx.stroke();
-  }
-  // Airborne petals, sea mist and snow have their own speed and depth.
-  for(let i=0;i<72;i++){
-   const p=particles[i];
-   const z=(p.start+t*.115)%1;
-   const d=.19/(1.19-z);
-   const x=width*(.5+d*p.side*1.9)+Math.sin(i+t)*d*24;
-   const y=height*(.55+d*(p.glint-.78)*1.58)+d*26*Math.cos(i+t*1.3);
-   const r=p.size*d*Math.min(7,width/145);
-   fx.globalAlpha=Math.min(1,z*4)*(1-z**12)*(.5+.36*Math.cos(t*2+i));
-   fx.fillStyle=scene===1?'#ffcadf':scene===0&&i%2?'#fff4a2':'#fff';
-   fx.beginPath();
-   if(scene===1)fx.ellipse(x,y,r*1.6,r*.8,t+i,0,Math.PI*2);
-   else fx.arc(x,y,r*.72,0,Math.PI*2);
-   fx.fill();
-  }
-  fx.globalAlpha=1;
+ function loadView(angle){
+  const img=new Image();
+  img.addEventListener('load',()=>{
+   views.set(angle,img);
+   if(!angle){
+    for(const a of angles.slice(1)){loadView(a);loadView(-a)}
+   }
+   if(!raf)playback();
+  },options);
+  img.src=angle?`assets/run/view${angle}.webp`:'assets/run/stride.webp';
  }
- // Each foot lands half a cycle apart. Dust or spray trails behind the heel.
- function footfalls(t){
-  spray.clearRect(0,0,568,290);
-  const phase=t*42/12;
+ function drawPose(angle,phase){
+  const image=views.get(angle);
+  if(!image)return;
+  if(!angle){
+   const frame=Math.floor(phase*24);
+   ctx.drawImage(image,frame%6*680,Math.floor(frame/6)*996,680,996,37,0,680,996);
+  }else{
+   const frame=Math.round(phase*16)%16;
+   ctx.drawImage(image,frame%4*500,Math.floor(frame/4)*550,500,550,10,12,940,1034);
+  }
+ }
+ function drawFox(){
+  if(!views.has(0))return;
+  const amount=Math.abs(steer);
+  // Use a small dead zone at each camera angle so a resting pointer won't flicker.
+  while(orbit<3 && amount>[.19,.49,.81][orbit])orbit++;
+  while(orbit>0 && amount<[.12,.41,.72][orbit-1])orbit--;
+  const requested=angles[orbit]*Math.sign(steer);
+  const view=views.has(requested)?requested:0;
+  const phase=(time*strideRate+22/24)%1;
+  ctx.clearRect(0,0,960,996);
+  drawPose(view,phase);
+  if(runner.dataset.angle!==String(view))runner.dataset.angle=view;
+  runner.classList.add('ready');
+  wake.clearRect(0,0,200,208);
+  wake.drawImage(runner,0,0,200,208);
+  footfalls();
+ }
+ function footfalls(){
+  spray.clearRect(0,0,800,290);
+  const phase=time*strideRate*2;
+  const dry=scene===1||scene===2;
   for(let step=Math.floor(phase)-1;step<=phase;step++){
    const age=phase-step;
-   const heel=370+(step%2?-60:60);
-   spray.fillStyle=scene===1||scene===2?'#ffe1af':'#fff';
-   for(let j=0;j<52;j++){
+   const heel=400+(step%2?-59:59)*(1-Math.abs(steer)*.73);
+   spray.fillStyle=dry?'#ffe1af':'#fff';
+   for(let j=0;j<55;j++){
     const p=particles[j];
     const u=age-p.start*.28;
     if(u<0 || u>1.5)continue;
-    const x=heel+p.side*(26+130*u);
-    const y=166+u*(172*u-197*p.glint);
-    spray.globalAlpha=(1-u/1.5)*.8;
+    const x=heel+p.side*(24+121*u)-steer*u*238;
+    const y=168+u*(160*u-190*p.glint);
+    spray.globalAlpha=(1-u/1.5)*.84;
     spray.beginPath();
-    spray.ellipse(x,y,3.9*p.size,2.3*p.size,p.side,0,Math.PI*2);
+    spray.ellipse(x,y,4.7*p.size,2.3*p.size,p.side,0,Math.PI*2);
     spray.fill();
    }
   }
  }
  function drawFrame(now){
   raf=0;
-  elapsed+=last?Math.min(50,now-last):0;
+  const dt=last&&!paused?Math.min(.08,(now-last)/1000):0;
   last=now;
-  const t=elapsed/1000;
-  const frame=(22+Math.floor(t*42))%24;
-  if(sheet.naturalWidth){
-   ctx.clearRect(0,0,680,996);
-   ctx.drawImage(sheet,frame%6*680,Math.floor(frame/6)*996,680,996,0,0,680,996);
-   wake.clearRect(0,0,142,208);
-   wake.drawImage(runner,0,0,142,208);
-   footfalls(t);
-   runner.classList.add('ready');
+  time+=dt;
+  if(time>=autoAt && !insideCTA && !$('.chapter:not([inert]) .explore:focus-visible')){
+   change((scene+1)%chapters.length);
+   autoAt=time+chapterSeconds;
   }
-  const roll=.52*Math.sin(t*1.33)+.24*Math.sin(t*.71);
-  const sway=1.1*Math.cos(t*.83);
-  sky.style.transform=`translate3d(${sway}%,${Math.sin(t*2.12)*.4}%,0) rotate(${roll}deg) scale(1.055)`;
-  drawGround(t);
-  if(!paused && visible && !document.hidden && !dialog.open)raf=requestAnimationFrame(drawFrame);
+  const since=time-changedAt;
+  // A soft edge moves outwards from the horizon as the road changes.
+  if(revealing){
+   if(since>=.76||paused){
+    images[scene].style.removeProperty('mask-image');
+    images[previous].classList.remove('previous');
+    revealing=false;
+   }else{
+    const radius=150*since/.76;
+    images[scene].style.maskImage=`radial-gradient(ellipse farthest-corner at ${50+steer*12}% 57%,black ${radius-48}%,transparent ${radius}%)`;
+   }
+  }
+  const rush=Math.max(0,1-since/.88);
+  distance+=dt*(5.4+3.7*rush);
+  const manual=key||drag?.horizontal||time<manualUntil;
+  const path=Math.sin(time*1.06)*.83+Math.sin(time*2.12)*.16;
+  const target=key||(manual?aim:path);
+  // Steer into a bend before the body crosses the road. Let the chase camera
+  // catch up a little later, rather than pinning the runner to the horizon.
+  const bend=Math.sin(time*1.06+.44)*Math.min(1,time*.94)*.93;
+  const crossing=Math.max(0,1-Math.max(0,since-.54)/.58);
+  const desired=manual?target:bend*(1-crossing)+(scene%2?-1:1)*crossing;
+  steer+=(desired-steer)*(1-Math.exp(-dt*8));
+  lane+=(target-lane)*(1-Math.exp(-dt*3.7));
+  const portrait=height>=width;
+  const swing=portrait ? .17 : .117;
+  const room=portrait?Math.min(1,width/height*2.1):1;
+  const shift=(lane*swing+.016*Math.sin(time*2.12))*room;
+  const scale=1-.06*Math.abs(steer)+.054*Math.sin(time*1.57)+.07*rush;
+  chaser.style.setProperty('--travel',shift*width+'px');
+  chaser.style.setProperty('--depth',scale);
+  chaser.style.setProperty('--lean',(-steer*3.5)+'deg');
+  const roll=-2.1*steer+.42*Math.sin(time*2.3);
+  const pan=steer*.084-lane*.039;
+  sky.style.transform=`translate3d(${pan*100}%,${.8*Math.sin(time*1.97)}%,0) rotate(${roll}deg) scale(${1.08+Math.abs(pan)*2.1+.07*rush+.024*Math.sin(time*1.57)})`;
+  drawRoad(width,height,time,distance,steer,scene,previous,paused?1:Math.min(1,since/.62));
+  drawFox();
+  if(!paused&&visible&&!document.hidden&&!dialog.open)raf=requestAnimationFrame(drawFrame);
  }
  function playback(){
   cancelAnimationFrame(raf);
@@ -146,18 +181,18 @@ function mountIntro(){
  }
  function change(i){
   if(scene===i)return;
+  previous=scene;
+  changedAt=time;
   scene=i;
+  images.forEach(img=>img.style.removeProperty('mask-image'));
+  revealing=!paused&&!media.matches;
   stage.classList.toggle('flip',i%2===1);
   stage.classList.toggle('dry',i===1||i===2);
   stage.classList.toggle('frost',i===3);
-  if(!paused&&!media.matches){
-   $('.chaser').animate([
-    {scale:'1'}, {scale:'1.115',offset:.32}, {scale:'1'}
-   ],{duration:920,easing:'ease-in-out'});
-  }
   if(paused)playback();
   chapters.forEach((chapter,n)=>{
    chapter.inert=n!==i;
+   images[n].classList.toggle('previous',revealing&&previous===n);
    images[n].classList.toggle('here',i===n);
    buttons[n].setAttribute('aria-pressed',i===n);
   });
@@ -166,9 +201,14 @@ function mountIntro(){
   dial.style.setProperty('--angle',(i+1)*90+'deg');
  }
  function sync(){
-  const distance=track.offsetHeight-stage.offsetHeight;
+  const scrollRange=track.offsetHeight-stage.offsetHeight;
   const relative=-track.getBoundingClientRect().top;
-  change(Math.max(0,Math.min(3,Math.round(relative/distance*3))));
+  const chapter=Math.max(0,Math.min(3,Math.round(relative/scrollRange*3)));
+  if(chapter!==scrollChapter){
+   scrollChapter=chapter;
+   change(chapter);
+   autoAt=time+chapterSeconds;
+  }
   const onScreen=relative<track.offsetHeight-1;
   const showHeader=kids.getBoundingClientRect().bottom<=1;
   if(!showHeader && header.classList.contains('expanded'))showMenu();
@@ -196,6 +236,7 @@ function mountIntro(){
   const y=track.getBoundingClientRect().top+scrollY+(track.offsetHeight-stage.offsetHeight)*i/3;
   window.scrollTo({top:y,behavior:'instant'});
   change(i);
+  autoAt=time+chapterSeconds;
  }
  stage.addEventListener('click',e=>{
   const el=e.target.closest('button,a');
@@ -205,28 +246,58 @@ function mountIntro(){
   if(el.dataset.jump)jump(el.dataset.jump);
   if(el.dataset.scene)go(+el.dataset.scene);
  },options);
- let x,y;
- stage.addEventListener('touchstart',e=>{
-  x=e.touches[0].clientX;y=e.touches[0].clientY;
- },{passive:true,...options});
- stage.addEventListener('touchend',e=>{
-  const dx=e.changedTouches[0].clientX-x,dy=e.changedTouches[0].clientY-y;
-  if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.6)go(scene+Math.sign(-dx));
+ const clamp=value=>Math.max(-1,Math.min(1,value));
+ function drive(x){
+  aim=clamp(x);
+  manualUntil=time+2;
+ }
+ stage.addEventListener('pointerdown',e=>{
+  if(!e.isPrimary||e.target.closest('a,button')||paused)return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};
  },options);
+ stage.addEventListener('pointermove',e=>{
+  if(paused||!e.isPrimary)return;
+  if(drag&&drag.id===e.pointerId){
+   const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+   if(!drag.horizontal&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){
+    drag.horizontal=true;
+    stage.setPointerCapture(e.pointerId);
+   }
+   if(drag.horizontal)drive((e.clientX/width-.5)*2.7);
+  }else if(e.pointerType==='mouse'&&!e.target.closest('a,button')){
+   drive((e.clientX/width-.5)*2.5);
+  }
+ },options);
+ function release(){drag=null}
+ stage.addEventListener('pointerup',release,options);
+ stage.addEventListener('pointercancel',release,options);
+ stage.addEventListener('lostpointercapture',release,options);
+ stage.addEventListener('pointerleave',e=>{
+  if(e.pointerType==='mouse'&&!drag?.horizontal)manualUntil=0;
+ },options);
+ stage.addEventListener('pointerover',e=>{insideCTA=!!e.target.closest('.explore')},options);
+ stage.addEventListener('pointerout',e=>{if(e.target.closest('.explore'))insideCTA=false},options);
  window.addEventListener('keydown',e=>{
   if(dialog.open||stage.getBoundingClientRect().top<0||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(e.code==='KeyA'||e.code==='KeyD'){
+   key=e.code==='KeyD'?1:-1;
+   return;
+  }
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
    go(scene+(e.key==='ArrowRight'?1:-1));
    if(e.target.closest('.waypoints'))buttons[scene].focus({preventScroll:true});
   }
  },options);
+ window.addEventListener('keyup',e=>{
+  if(e.code==='KeyA'||e.code==='KeyD')key=0;
+ },options);
+ window.addEventListener('blur',()=>{key=0;release()},options);
  window.addEventListener('scroll',sync,{passive:true,...options});
  window.addEventListener('resize',resize,options);
  document.addEventListener('visibilitychange',playback,options);
  dialog.addEventListener('close',playback,options);
  media.addEventListener('change',()=>{paused=media.matches;playback()},options);
- sheet.addEventListener('load',playback,options);
- sheet.src='assets/run/stride.webp';
+ loadView(0);
  resize();
  return ()=>{
   controller.abort();
@@ -235,54 +306,128 @@ function mountIntro(){
  };
 }
 
-// The camera moves along a textured horizontal plane. Each row projects a
-// progressively narrower strip of ground as it approaches the viewer.
-function groundSurface(){
- const tile=document.createElement('canvas');
- tile.width=tile.height=1024;
- const pen=tile.getContext('2d');
- const rnd=Math.random;
- let material=-1;
+// Project a repeating stretch of track. Distance is measured along the road,
+// so props, ground markings, spray and the runner all share one time base.
+function sprintRoad(fx,particles){
+ const props=[0,1,2,3].map(i=>{
+  const image=new Image();
+  image.src='assets/run/side-'+i+'.webp';
+  return image;
+ });
+ const tiles=[];
  function texture(dry){
-  pen.clearRect(0,0,1024,1024);
-  for(let i=0;i<4600;i++){
-   const x=rnd()*1024,y=rnd()*1024;
-   const size=rnd()**3;
-   const light=rnd()>.45;
-   pen.fillStyle=dry?(light?'#fff0b9':'#763619'):(light?'#fff':'#40439b');
-   pen.globalAlpha=.08+.34*rnd();
-   const rx=dry?1+5*size:1+36*size;
-   const ry=dry?rx*.56:.6+1.7*size;
-   const angle=dry?rnd()*.5-.25:rnd()*.15-.075;
+  if(tiles[+dry])return tiles[+dry];
+  const tile=document.createElement('canvas');
+  tile.width=tile.height=1024;
+  const pen=tile.getContext('2d');
+  const rnd=Math.random;
+  for(let i=0;i<5300;i++){
+   const x=rnd()*1024,y=rnd()*1024,size=rnd()**3;
+   pen.fillStyle=dry?(rnd()>.5?'#fff0b9':'#763619'):(rnd()>.45?'#fff':'#46488d');
+   pen.globalAlpha=.08+.36*rnd();
+   const rx=dry?1+6*size:1+38*size;
    pen.beginPath();
-   pen.ellipse(x,y,rx,ry,angle,0,Math.PI*2);
+   pen.ellipse(x,y,rx,dry?rx*.72:1+2*size,rnd()*.16-.08,0,Math.PI*2);
    pen.fill();
   }
-  // Broad streaks of soft light make the camera's forward motion legible.
-  for(let i=0;i<65;i++){
-   const x=rnd()*1024,y=rnd()*1024;
-   const g=pen.createRadialGradient(x,y,0,x,y,38);
+  for(let i=0;i<125;i++){
+   const x=rnd()*1024,y=rnd()*1024,r=16+rnd()*76;
+   const g=pen.createRadialGradient(x,y,0,x,y,r);
    g.addColorStop(0,i%2?'#fff':'#221441');
    g.addColorStop(1,i%2?'#fff0':'#22144100');
-   pen.globalAlpha=.18;
+   pen.globalAlpha=.24;
    pen.fillStyle=g;
-   pen.fillRect(x-38,y-38,76,76);
+   pen.fillRect(x-r,y-r,2*r,2*r);
   }
-  pen.globalAlpha=1;
+  tiles[+dry]=tile;
+  return tile;
  }
- return (ctx,w,h,time,dry)=>{
-  if(material!==dry){material=dry;texture(dry)}
+ function landscape(index,w,h,distance,turn,opacity){
+  const image=props[index];
+  if(!image.naturalWidth||opacity<=0)return;
+  const ratio=image.naturalWidth/image.naturalHeight;
+  const spacing=[4.4,2.75,5.4,3.25][index];
+  const scale=[.58,.31,1.28,1.03][index];
+  const run=distance/spacing;
+  // Far to near, staggered on either side of the moving camera.
+  for(let n=5;n>=0;n--){
+   for(const side of [-1,1]){
+    const mark=Math.floor(run)+n;
+    const z=(mark-run+(side>0 ? .44 : .98))*spacing+.42;
+    if(z<.75||z>13)continue;
+    const v=1/z;
+    const x=w*(.5+turn*.145+(side*(.81+.092*Math.cos(mark*4+side))-turn*.22)*v);
+    const y=h*(.565+.43*v);
+    const ph=Math.min(h,1.4*w)*scale*(1+.21*Math.sin(mark*17+side))*v;
+    const pw=ph*ratio;
+    if(x+pw*.6<0||x-pw*.6>w)continue;
+    fx.save();
+    fx.translate(x,y);
+    fx.scale(-side,1);
+    fx.globalAlpha=opacity*Math.min(1,(13-z)*.21,Math.max(0,(z-.75)*3),v*4.2);
+    fx.fillStyle='rgba(35,20,65,.21)';
+    fx.beginPath();
+    fx.ellipse(0,-ph*.022,pw*.53,ph*.045,0,0,Math.PI*2);
+    fx.fill();
+    fx.drawImage(image,-pw/2,-ph,pw,ph);
+    if(index===0||index===3){
+     fx.globalAlpha*=.21;
+     fx.scale(1,-.48);
+     fx.drawImage(image,-pw/2,-ph,pw,ph);
+    }
+    fx.restore();
+   }
+  }
+ }
+ return (w,h,t,distance,turn,scene,previous,blend)=>{
+  fx.clearRect(0,0,w,h);
+  const dry=scene===1||scene===2;
+  const tile=texture(dry);
   const horizon=h*.57;
-  const step=Math.max(2,Math.ceil(h/450));
+  const step=Math.max(2,Math.ceil(h/420));
+  const vanishing=w*(.5+turn*.32);
+  // Inverse perspective. Rows near the horizon travel much more slowly.
   for(let row=Math.floor(h*.62);row<h;row+=step){
    const v=(row-horizon)/(h-horizon);
-   const span=Math.min(1024,314/v);
-   const z=242/v-time*602;
-   const y=((z%1024)+1024)%1024;
-   const dy=step*242/((h-horizon)*v*v);
-   ctx.globalAlpha=Math.min(1,v*v*1.8)*(dry?.47:.65);
-   ctx.drawImage(tile,(1024-span)*.5,y,span,Math.max(1,dy),0,row,w,step);
+   const span=Math.min(800,266/v);
+   const z=(1/v+distance)*241;
+   const y=z%1024;
+   const dy=step*241/((h-horizon)*v*v);
+   const u=(1024-span)*.5+turn*(110-90*v);
+   fx.globalAlpha=Math.min(1,v*v*2.4)*(dry ? .76 : .86);
+   fx.drawImage(tile,u,y,span,Math.max(1,dy),0,row,w,step);
   }
-  ctx.globalAlpha=1;
+  fx.lineCap='round';
+  for(const p of particles){
+   const z=(p.start+distance/7)%1;
+   const v=1/(1+7*(1-z));
+   const x=vanishing+w*(1.72*p.side-.82*turn)*v;
+   const y=horizon+h*.49*v;
+   const streak=v*p.size*.36;
+   fx.globalAlpha=Math.min(.53,v*.8)*Math.min(1,w/610)*(1-z**32);
+   fx.strokeStyle=dry&&p.glint<.65?'#a55922':'#fff';
+   fx.lineWidth=.5+v*v*4;
+   fx.beginPath();
+   fx.moveTo(x,y);
+   fx.lineTo(x+(x-vanishing)*streak,y+(y-horizon)*streak);
+   fx.stroke();
+  }
+  if(blend<1)landscape(previous,w,h,distance,turn,1-blend);
+  landscape(scene,w,h,distance,turn,blend);
+  for(let i=0;i<82;i++){
+   const p=particles[i];
+   const z=(p.start+distance/24)%1;
+   const d=.19/(1.19-z);
+   const x=w*(.5+turn*.12+d*(p.side*1.85-turn*.82))+Math.sin(i+t)*d*24;
+   const y=h*(.55+d*(p.glint-.78)*1.58)+d*26*Math.cos(i+t*1.3);
+   const r=p.size*d*Math.min(7,w/145);
+   fx.globalAlpha=Math.min(1,z*4)*(1-z**12)*(.54+.33*Math.cos(t*2+i));
+   fx.fillStyle=scene===1?'#ffcadf':scene===0&&i%2?'#fff4a2':'#fff';
+   fx.beginPath();
+   if(scene===1)fx.ellipse(x,y,r*1.6,r*.8,t+i,0,Math.PI*2);
+   else fx.arc(x,y,r*.72,0,Math.PI*2);
+   fx.fill();
+  }
+  fx.globalAlpha=1;
  };
 }
