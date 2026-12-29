@@ -542,11 +542,23 @@ const menu = [
     "/2025/academy/centerinfo.asp",
     [
       [
-        "학원소개",
+        "아카데미",
         [
           [
-            "NEXT:LABS 소개",
+            "아카데미 홈",
             "/2025/academy/centerinfo.asp"
+          ],
+          [
+            "수업 갤러리", "/2025/academy/centerinfo.asp?section=classroom"
+          ],
+          [
+            "GlowUS · AI 직원 설계", "/2025/academy/centerinfo.asp?section=glowus"
+          ],
+          [
+            "내 과정 찾기", "/2025/academy/centerinfo.asp?section=paths"
+          ],
+          [
+            "기업교육", "/2025/academy/centerinfo.asp?section=business"
           ],
           [
             "기업제휴",
