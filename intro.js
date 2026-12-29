@@ -2,7 +2,7 @@
 
 function runningIntro(){
  const chapters=[
-  ['AI · IT ACADEMY','NEXT','LEVEL','첫 코드부터 나만의 AI 서비스까지.<br>NEXT:LABS에서 개발을 시작하세요.','교육과정 둘러보기','data-jump="curriculum"'],
+  ['AI · IT ACADEMY','NEXT','LEVEL','연습 코치부터 1인 기업의 AI 직원까지.<br>내가 직접 만드는 AI 에이전트.','나에게 맞는 과정 찾기','data-jump="agents"'],
   ['ARTIFICIAL INTELLIGENCE','BUILD','WITH AI','데이터를 읽고 생성형 AI를 연결해<br>내 질문에 답하는 챗봇을 만들어 보세요.','AI 과정 보기',`href="#${departments[1][3]}"`],
   ['WEB DEVELOPMENT','FULL','STACK','화면 설계부터 서버 구축과 배포까지.<br>직접 만든 웹 서비스를 세상에 공개하세요.','웹·앱 개발 과정 보기',`href="#${departments[6][3]}"`],
   ['CAREER TRACK','YOUR','FUTURE','직접 어떤 서비스를 만들 수 있을까요?<br>프로젝트 예시와 사용 기술을 살펴보세요.','포트폴리오 보기','data-jump="portfolio"']
@@ -220,7 +220,7 @@ function mountIntro(){
   playback();
  }
  function go(i){
-  if(i>=4)return navigateSection('curriculum');
+  if(i>=4)return navigateSection('agents');
   if(i<0)return;
   const y=track.getBoundingClientRect().top+scrollY+(track.offsetHeight-stage.offsetHeight)*i/3;
   window.scrollTo({top:y,behavior:'instant'});

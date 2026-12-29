@@ -4,6 +4,7 @@ const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
 const picture = (id,alt='') => `<img src="assets/${id}.webp" alt="${alt}" loading="lazy">`;
 const logo = `<a href="#/" class="logo" aria-label="NEXT:LABS 홈"><span>NEXT:LABS</span></a>`;
 const dialog = $('dialog');
+const mainEmail='admin@uable.co.kr';
 const mainPhone='1599-6637';
 const gangnamAddress='서울특별시 강남구 언주로97길 7, 3~5F';
 const departments=[
@@ -68,17 +69,46 @@ function kidsCoding(){
  <a href="https://a-mong.vercel.app/editor?lesson=0" target="_blank" rel="noopener noreferrer" aria-label="우주로 떠나는 로켓 첫 수업 시작하기 (새 창)">첫 수업 시작하기 <span aria-hidden="true">↗</span></a>
  <a href="https://a-mong.vercel.app/" target="_blank" rel="noopener noreferrer" aria-label="에이몽 홈페이지 둘러보기 (새 창)">에이몽 둘러보기 <span aria-hidden="true">↗</span></a>
  </div>
+ <button class="movie-jump">▶　소개 영상 보기　00:55</button>
  </div>
  <div class="among-art" aria-hidden="true">
  <img src="assets/among.webp" alt="" width="620" height="930" loading="lazy">
  <div class="blocks"><div><span>⚑</span> 클릭했을 때</div><div><b>10</b> 번 반복하기</div><div><b>10</b> 만큼 움직이기</div></div>
  </div>
- </div></section>`;
+ </div></section>
+ <section class="wrap among-film" aria-labelledby="film-title">
+ <div>${label('A:MONG　/　00:55')}<h2 id="film-title">상상이 코드가 되는 <br>55초</h2>
+ <p>아이의 아이디어가 어떻게 움직이는 작품이 되는지 영상으로 만나 보세요.</p>
+ <a href="#/agents/path">초등 첫 프로젝트 살펴보기 ${arrow}</a></div>
+ <video controls playsinline muted preload="none" poster="assets/lab/among-poster.webp" src="assets/lab/among.mp4" aria-label="에이몽 코딩 프로그램 소개 영상"><a href="assets/lab/among.mp4">영상 열기</a></video>
+ </section>`;
+}
+function mountMovie(){
+ const video=$('.among-film video');
+ const button=$('.movie-jump');
+ const auto=!matchMedia('(prefers-reduced-motion: reduce)').matches&&!navigator.connection?.saveData;
+ let started=false;
+ button.onclick=()=>{
+  focusSection($('.among-film'));
+  video.muted=false;
+  video.play().catch(()=>{});
+ };
+ video.onplay=()=>{started=true};
+ if(!('IntersectionObserver' in window))return ()=>video.pause();
+ const observer=new IntersectionObserver(([entry])=>{
+  if(!entry.isIntersecting)video.pause();
+  else if(auto&&!started&&entry.intersectionRatio>=0.6){
+   started=true;
+   video.play().catch(()=>{});
+  }
+ },{threshold:[0,0.6]});
+ observer.observe(video);
+ return ()=>{observer.disconnect();video.pause()};
 }
 
 // Shared navigation and components
 const header=$('header'),main=$('main');
-const navItems=[['','홈'],['curriculum','교육과정'],['boot','국비지원'],['among','에이몽'],['portfolio','프로젝트'],['stories','인터뷰'],[menu[4][1].slice(1),'학원 소개']];
+const navItems=[['','홈'],['agents','AI 에이전트'],['curriculum','교육과정'],['boot','국비지원'],['among','에이몽'],['portfolio','프로젝트'],['stories','인터뷰'],[menu[4][1].slice(1),'학원 소개']];
 const arrow='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>';
 const lens='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>';
 const label=text=>`<small class="label">${text}</small>`;
@@ -88,15 +118,15 @@ const navLinks=navItems.map(([path,text])=>`<a href="#/${path}">${text}</a>`).jo
 const links=arr=>`<div class="linkList">${arr.map(([name,url])=>`<a href="#${url}">${name} ${arrow}</a>`).join('')}</div>`;
 const intro=(en,title,extra='')=>`<div class="section-top"><div>${label(en)}<h2>${title}</h2></div>${extra}</div>`;
 const group=(title,body,open=false)=>`<details ${open?'open':''}><summary>${title}</summary>${body}</details>`;
-const callBtn='<button class="action" data-action="call">전화 상담<span>'+arrow+'</span></button>';
+const callBtn='<button class="action" data-action="call">수강 상담<span>'+arrow+'</span></button>';
 header.innerHTML=`<div class="runbar">${logo}<nav class="runlinks" aria-label="주 메뉴">${navLinks}</nav>
  <div class="runutils"><a class="kids-link" href="#/among">에이몽</a>
- <button data-action="call">전화 상담</button>
+ <button data-action="call">수강 상담</button>
  <button data-action="menu" aria-label="전체 메뉴" aria-haspopup="dialog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 8h18M8 15h13"/></svg></button></div></div>`;
-$('footer').innerHTML=`<div class="wrap foot"><div class="contact-row"><div>${label('CONTACT')}<h2>어떤 과정이 나에게 맞을까요?</h2><p>수강료와 개강일, 국비지원 여부를 전화로 문의하세요.</p></div>${phone()}</div>
- <div class="foot-nav">${logo}<a href="#/curriculum">교육과정</a><a href="#${menu[7][1]}">기업교육</a><a href="#/2025/academy/location.asp">오시는 길</a><button data-action="privacy">개인정보 안내</button><a href="#/">맨 위로 ↑</a></div>
- <address>NEXT:LABS AI · IT 아카데미　 대표 이진수　 <a href="tel:${mainPhone}">${mainPhone}</a><br>${gangnamAddress}</address>
- <p>© NEXT:LABS　 ·　 교육과정과 프로젝트, 인터뷰는 이해를 돕기 위한 예시입니다.</p></div>`;
+$('footer').innerHTML=`<div class="wrap foot"><div class="contact-row"><div>${label('CONTACT')}<h2>어떤 과정이 나에게 맞을까요?</h2><p>수강료와 개강일, 국비지원 여부를 전화나 이메일로 문의하세요.</p></div>${phone()}</div>
+ <div class="foot-nav">${logo}<a href="#/agents">AI 에이전트</a><a href="#/curriculum">교육과정</a><a href="#${menu[7][1]}">기업교육</a><a href="#/2025/academy/location.asp">오시는 길</a><button data-action="privacy">개인정보 안내</button><a href="#/">맨 위로 ↑</a></div>
+ <address>NEXT:LABS AI · IT 아카데미　 대표 이진수　 <a href="tel:${mainPhone}">${mainPhone}</a>　<a href="mailto:${mainEmail}">${mainEmail}</a><br>${gangnamAddress}</address>
+ <p>© NEXT:LABS　 ·　 수업 이미지와 인물은 AI로 제작했습니다. 교육과정과 프로젝트, 인터뷰는 예시이며 실제 개설 여부는 상담으로 확인해 주세요.</p></div>`;
 function popup(title,body,kind=''){
  dialog.className=kind;
  dialog.innerHTML=`<button data-action="close" class="close" aria-label="닫기">×</button><h2 id="dialog-title" tabindex="-1">${title}</h2>${body}`;
@@ -116,9 +146,9 @@ const programGroups=[['전체',[0,1,2,3,4,5,6,7]],['개발',[2,6]],['AI · 데�
 const filters=(list,type)=>`<div class="filters" role="group" aria-label="분야 선택">${list.map(([name],i)=>`<button data-${type}="${i}" aria-pressed="${!i}">${name}</button>`).join('')}</div>`;
 const catalog=menu.slice(0,4).flatMap(([type,,groups],cat)=>groups.flatMap(([group,items],idx)=>
  cat===0&&idx===4?[]:items.map(([name,url])=>[cat===3&&idx<2?group+' '+name:name,url,type,group])));
-const uniqueCourses=[...new Map(catalog.map(c=>[c[1],c])).values()];
-function finder(){
- return `<div class="finder"><label>${lens}<input type="search" aria-label="교육과정 검색" placeholder="과정명이나 기술 검색" autocomplete="off"></label>
+const uniqueCourses=[...labCatalog,...new Map(catalog.map(c=>[c[1],c])).values()];
+function finder(hint='과정명이나 기술 검색'){
+ return `<div class="finder"><label>${lens}<input type="search" aria-label="교육과정 검색" placeholder="${hint}" autocomplete="off"></label>
  <div class="matches" aria-live="polite"></div></div>`;
 }
 const normalized=str=>str.toLowerCase().replaceAll('python','파이썬').replaceAll('javascript','자바스크립트').replaceAll('java','자바').replaceAll(' ','');
@@ -128,7 +158,11 @@ function search(input){
   const name=normalized(title);
   return name===query?0:name.startsWith(query)?1:name.includes(query)?2:3;
  };
- const matches=uniqueCourses.filter(([n,,type,field])=>normalized(n+field+type).includes(query))
+ const terms=input.value.trim().split(/\s+/).map(normalized);
+ const matches=uniqueCourses.filter(([n,,type,field])=>{
+  const full=normalized(n+' '+field+' '+type);
+  return full.includes(query)||terms.every(word=>full.includes(word));
+ })
   .sort((a,b)=>rank(a)-rank(b));
  input.closest('.finder').querySelector('.matches').innerHTML=!query?'':matches.length?
  `<p>검색 결과 ${matches.length}개</p>${links(matches)}`:'<p>일치하는 과정이 없습니다. 다른 단어로 검색해 보세요.</p>';
@@ -163,12 +197,13 @@ function showcase(project=false){
  <div class="rail">${items.join('')}</div></section>`;
 }
 function home(){
- return runningIntro()+curriculum()+bootcamp()+kidsCoding()+showcase(true)+showcase()+faqSection();
+ return runningIntro()+agentExplorer()+curriculum()+bootcamp()+kidsCoding()+showcase(true)+showcase()+faqSection();
 }
 
 const faq=[
+ ['AI 에이전트 수업은 무엇을 만드나요?',`중학생은 일정과 취미 기록을 다루는 비서를, 창업가는 주문을 나눠 처리하는 AI 직원을 설계합니다. 과정마다 완성할 작품과 평가 방법이 다릅니다.`],
  ['처음이라면 어떤 수업이 좋을까요?','기초 문법부터 시작하려면 파이썬을, 화면을 직접 만들고 싶다면 HTML과 CSS를 먼저 살펴보세요.'],
- ['수강료와 개강일은 어디에서 확인하나요?',`관심 과정을 정한 뒤 ${mainPhone}으로 전화해 주세요. 수강료와 일정은 과정별로 안내합니다.`],
+ ['수강료와 개강일은 어디에서 확인하나요?',`수강 상담에서 과정과 희망 시간대를 선택하고 ${mainPhone} 또는 ${mainEmail}로 문의해 주세요. 수강료와 일정은 과정별로 안내합니다.`],
  ['국비지원이 가능한지 궁금해요.','관심 과정의 국비지원 대상 여부와 본인 부담액을 전화로 문의해 주세요.'],
  ['학원은 어디에 있나요?',gangnamAddress+'입니다. 방문 전 대표번호로 상담 가능 시간을 확인해 주세요.']
 ];
@@ -176,14 +211,25 @@ function faqSection(){
  return `<section class="wrap faq">${intro('FAQ','자주 묻는 질문')}<div>${faq.map(([q,a])=>group(q,`<p>${a}</p>`)).join('')}</div></section>`;
 }
 const questions=['수강료','개강일','수업 시간','국비지원','선수 지식','방문 상담'];
+function draftLink(memo){
+ const subject=encodeURIComponent('[NEXT:LABS] '+memo);
+ const body=encodeURIComponent(`안녕하세요. 다음 내용으로 수강 상담을 받고 싶습니다.\r\n\r\n${memo}\r\n\r\n가능한 수업 일정과 상담 방법을 회신해 주세요.\r\n`);
+ return `mailto:${mainEmail}?subject=${subject}&body=${body}`;
+}
 function consultation(title='',topic=0){
+ const memo=(title||'교육과정')+' — '+questions[topic]+' 문의';
  return `<div class="consult">
  ${label('NEXT:LABS · 강남')}
  ${title?`<h3>${title}</h3>`:''}
- <p>궁금한 항목을 고르면 전화로 물어볼 내용을 정리해 드려요.</p>
+ <p>궁금한 항목을 골라 이메일이나 전화로 문의하세요.</p>
+ <div class="call-options">
+ ${title?'':`<label>관심 과정<select class="call-course"><option value="">과정 추천받기</option>${agentCourses.map(c=>`<option>${courseTitle(c)}</option>`).join('')}<option>IT · 개발 과정</option></select></label>`}
+ <label>희망 수업 시간<select class="call-time"><option value="">시간 협의</option><option>평일 오전</option><option>평일 오후</option><option>평일 저녁</option><option>주말</option></select></label></div>
  <div class="topics">${questions.map((q,i)=>`<label><input type="checkbox" ${i===topic?'checked':''}><span>${q}</span></label>`).join('')}</div>
- <div class="memo"><p aria-live="polite">${title||'교육과정'} — ${questions[topic]} 문의</p><button data-action="copy">복사</button></div>
- ${phone()}<address>${gangnamAddress}</address></div>`;
+ <div class="memo"><p aria-live="polite">${memo}</p><button data-action="copy">복사</button></div>
+ <div class="inquire">${btn('이메일 작성',`href="${draftLink(memo)}"`,'mail-draft')}${phone()}</div>
+ <small>메일 앱에서 보내기를 눌러야 문의가 전달됩니다.</small>
+ <div class="email-copy"><span>${mainEmail}</span><button data-action="copy" aria-label="이메일 주소 복사">주소 복사</button></div></div>`;
 }
 function banner(tag,title,body,asset,actions=''){
  return `<section class="banner" style="--art:url(assets/${asset}.webp)"><div class="wrap">${label(tag)}<h1>${title}</h1>
@@ -251,6 +297,10 @@ function directory(cat,idx){
 }
 
 function internal(path){
+ if(path.startsWith('/agents/')){
+  const course=courseById.get(path.slice(8));
+  if(course)return labCourse(course);
+ }
  if(path.startsWith(academyUrl+'?section='))return aboutAcademy();
  const [base,filter]=path.split('&track=');
  const page=pages.get(base);
@@ -286,7 +336,7 @@ function updateHeader(){
  const current=landmarks.find(node=>node.getBoundingClientRect().top<=Math.max(128,innerHeight*.36));
  if(stopIntro)document.body.classList.toggle('past-intro',$('.journey').getBoundingClientRect().bottom<innerHeight*.9);
  const selected=current?'/'+areas.find(name=>current.classList.contains(name)):activePath;
- header.classList.toggle('solid',document.body.classList.contains('past-intro')||!!$('.support,.location-head')||(!stopIntro&&scrollY>40));
+ header.classList.toggle('solid',document.body.classList.contains('past-intro')||!!$('.support,.location-head,.lab-page')||(!stopIntro&&scrollY>40));
  for(const link of header.querySelectorAll('nav a')){
   const on=link.hash==='#'+selected;
   if(on!==link.hasAttribute('aria-current')){
@@ -306,7 +356,7 @@ function render(){
  const target=areas.includes(path.slice(1))?path.slice(1):'';
  const landing=!!target||path==='/';
  const category=pages.get(path.split('&track=')[0].split('?section=')[0])?.cat;
- activePath=landing?'/':path.includes('/portfolio/')?'/portfolio':
+ activePath=landing?'/':path.startsWith('/agents/')?'/agents':path.includes('/portfolio/')?'/portfolio':
   ({0:'/boot',4:menu[4][1],5:'/stories',6:'',7:menu[4][1]})[category]??'/curriculum';
  const keepPage=landing?!!stopIntro:anchor&&$('.about-hero');
  if(!keepPage){
@@ -314,7 +364,10 @@ function render(){
   stopIntro=null;
   document.body.classList.toggle('landing',landing);
   main.innerHTML=landing?home():internal(path);
-  if(landing)stopIntro=mountIntro();
+  if(landing){
+   const cleanupIntro=mountIntro(),cleanupMovie=mountMovie();
+   stopIntro=()=>{cleanupIntro();cleanupMovie()};
+  }
   landmarks=landing?areas.map(name=>$('.'+name)).reverse():[];
   const index=Number(path.split('&track=')[1]);
   if(fundingGroups[index]&&$('.program-list'))markFilter($$('[data-funding]')[index]);
@@ -337,13 +390,14 @@ function shiftRail(button){
  rail.scrollTo({left:x,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
 }
 document.addEventListener('focusin',({target})=>{
- if(target.type==='search')search(target);
- if(!target.closest('.finder'))$('.matches')?.replaceChildren();
+ if(target.type==='search'&&target.value)search(target);
+ for(const results of $$('.matches'))if(!results.parentElement.contains(target))results.replaceChildren();
 });
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'&&e.target.closest('.finder')){
-  $('.finder input').focus();
-  $('.matches').replaceChildren();
+  const finder=e.target.closest('.finder');
+  $('input',finder).focus();
+  $('.matches',finder).replaceChildren();
  }
 });
 document.addEventListener('input',({target})=>{
@@ -354,11 +408,14 @@ document.addEventListener('input',({target})=>{
   return;
  }
  if(target.type==='search')search(target);
- if(target.closest('.topics')){
+ if(target.closest('.consult')){
   const panel=target.closest('.consult');
   const chosen=$$('input:checked',panel).map(x=>x.nextElementSibling.textContent);
-  $('.memo p',panel).textContent=($('h3',panel)?.textContent||'교육과정')+' — '+(chosen.join(', ')||'과정 안내')+' 문의';
+  const name=$('h3',panel)?.textContent||$('.call-course',panel)?.value||'교육과정';
+  const time=$('.call-time',panel).value;
+  $('.memo p',panel).textContent=name+' — '+(chosen.join(', ')||'과정 안내')+' 문의'+(time?' · '+time+' 수업 희망':'');
   $('.memo button',panel).textContent='복사';
+  $('.mail-draft',panel).href=draftLink($('.memo p',panel).textContent);
  }
 });
 dialog.addEventListener('click',e=>{
@@ -367,7 +424,7 @@ dialog.addEventListener('click',e=>{
  if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)dialog.close();
 });
 document.addEventListener('click',async e=>{
- if(!e.target.closest('.finder'))$('.matches')?.replaceChildren();
+ if(!e.target.closest('.finder'))for(const results of $$('.matches'))results.replaceChildren();
  const el=e.target.closest('a,button');
  if(!el||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
  const data=el.dataset;
@@ -395,8 +452,8 @@ document.addEventListener('click',async e=>{
  }
  switch(data.action){
   case 'menu':drawer();break;
-  case 'call':popup('전화 상담',consultation($('.syllabus')?$('main h1').textContent:''),'call-box');break;
-  case 'privacy':popup('개인정보 안내','<p>과정 검색과 상담 메모는 이 브라우저에서 처리되며 학원으로 전송되지 않습니다. 대표번호를 누르면 기기의 전화 앱이 열립니다.</p>');break;
+  case 'call':popup('수강 상담',consultation($('.lab-page')?courseTitle(courseById.get($('.lab-page').dataset.course)):$('.syllabus')?$('main h1').textContent:''),'call-box');break;
+  case 'privacy':popup('개인정보 안내','<p>과정 검색과 상담 메모는 이 브라우저에서 처리되며 학원으로 전송되지 않습니다. 이메일 작성은 메일 앱을 열고 선택한 내용을 초안에 넣습니다. 직접 보내면 학원에서 이메일을 받습니다. 대표번호를 누르면 전화 앱이 열립니다.</p>');break;
   case 'close':dialog.close();break;
   case 'programs':e.preventDefault();focusSection($('.programs'));break;
   case 'copy':{
