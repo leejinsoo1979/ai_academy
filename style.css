@@ -173,6 +173,7 @@ footer{background:#222;color:#bbb;font-size:12px}
 .footBody .logo{margin-right:30px}
 .footBody b{color:white}
 .footBody>button{position:absolute;right:0;bottom:144px;border:1px solid;padding:12px 18px;width:210px;display:flex;justify-content:space-between}
+.footBody .main-phone{display:inline;white-space:nowrap}
 .footBody p{margin-top:40px;line-height:2.2}
 .footBody a:hover,.footBody button:hover{color:#538aff}
 
@@ -372,7 +373,7 @@ main>.boot:last-child,main>.curriculum:last-child{margin-bottom:110px}
  .stats,.results{grid-template-columns:1fr 1fr;gap:8px}
  .stats>*{min-height:92px;font-size:14px;padding:16px}
  .stats b{font-size:18px}
- .stats button{grid-column:1/-1}
+ .stats a{grid-column:1/-1}
  .results{grid-template-columns:1fr}
  .inner h2{margin-top:52px}
 }
@@ -399,7 +400,10 @@ main>.boot:last-child,main>.curriculum:last-child{margin-bottom:110px}
 .drawer details,.drawer>a{box-shadow:none;margin-top:0;border-bottom:1px solid #eee;padding:17px 4px}
 .drawer summary:after,.drawer>a:after{font-weight:400;color:#888;content:"⌄"}
 .drawer>a:after{content:"›";float:right}
-.drawer>a:last-of-type{color:#fa153e}
+.drawer>a[href*="k-newdeal"]{color:#fa153e}
+.drawer>a.primary{color:white;border-radius:10px}
+.drawer>a.primary:after{content:none}
+.call-main+h3{margin:24px 0 12px}
 .drawer details:first-of-type summary:before{content:"NEW";background:red;position:absolute;margin:5px 0 0 68px;color:white;font-size:11px;padding:0 7px;border-radius:18px}
 .drawer h4{margin-bottom:10px;color:#6d747d;font-size:14px}
 .branchList{flex-wrap:wrap}

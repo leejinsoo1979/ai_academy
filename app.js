@@ -6,6 +6,7 @@ const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const picture = (id,alt='') => `<img src="assets/${id}.webp" alt="${alt}" loading="lazy">`;
 const logo = `<a href="#/" class="logo" aria-label="NEXT:LABS 홈"><span>NEXT:LABS</span></a>`;
 const dialog = $('dialog');
+const mainPhone='1599-6637';
 const gangnamAddress='서울특별시 강남구 언주로97길 7, 3~5F';
 const branches=[
  ['강남','02-538-0021',gangnamAddress],
@@ -43,7 +44,7 @@ const quickLink=(index,content)=> index===4?`<a href="${kakao}" target="_blank" 
 function shortcuts(side=false){
  return quickNames.map((title,i)=>quickLink(i,`${icon(['snow','receipt','credit','bot','chat'][i])}<span>${side?title.replace(' ',i===2?'<br>':''):title}</span>${!side && (i===0 || i===3)?`<em>${i===0?'HOT':'할인 이벤트'}</em>`:''}`)).join('');
 }
-const call=`<a class="customer" href="tel:1588-5890"><small>Customer Center</small><b>1588.5890</b>주말·공휴일 상담 및 접수가 가능합니다.</a>`;
+const call=`<a class="customer" href="tel:${mainPhone}"><small>Customer Center</small><b>${mainPhone}</b>주말·공휴일 상담 및 접수가 가능합니다.</a>`;
 const topLink=(title,url)=>url===kakao?quickLink(4,title):`<a href="#${url}">${title}</a>`;
 function groupLinks(i){
  return menu[i][2].map(([name,links],j)=>{
@@ -68,10 +69,10 @@ $('footer').innerHTML=`${call}<div class="footBody"><div>${logo}
  <a href="#${menu[4][1]}">학원소개</a><a href="#${menu[7][1]}">사업제휴</a><a href="#/2025/academy/cooperation.asp">산학협력 현황</a>
  <button data-action="privacy"><b>개인정보처리방침</b></button><a href="#/2025/customer/suggest.asp">고객상담센터</a><button data-action="payment">온라인결제</button><button data-fee="1">수강료안내</button></div>
  <p>NEXT:LABS &nbsp; AI · IT 아카데미<br>교육 분야 &nbsp; 프로그래밍 · AI · 빅데이터 · 정보보안 · 클라우드<br>
- 대표자 &nbsp; 이진수<br>
+ 대표자 &nbsp; 이진수 &nbsp; │ &nbsp; 대표번호 &nbsp; <a class="main-phone" href="tel:${mainPhone}">${mainPhone}</a><br>
  주소 &nbsp; ${gangnamAddress}<br>
  캠퍼스 &nbsp; 강남 · 신촌/홍대 · 대구 · 부산 · 인천 · 대전 · 노원<br>
- 주말 및 공휴일 상담 가능<br>이 데모의 전화 및 카카오톡 링크는 참고 사이트의 실제 상담처로 연결됩니다.</p>
+ 주말 및 공휴일 상담 가능<br>이 데모의 지점별 직통전화 및 카카오톡 링크는 참고 사이트의 실제 상담처로 연결됩니다.</p>
  <button data-action="branch">전국지점안내 <i>＋</i></button>
  <p>© NEXT:LABS. ALL RIGHTS RESERVED.<br>화면 재현용 데모입니다. 이미지와 사례는 예시이며 상담 신청 및 결제는 처리되지 않습니다.</p></div>`;
 
@@ -273,7 +274,7 @@ function detail(title,dept,group){
  return `<section class="detail" style="--art:url(assets/dept${dept}.webp)"><small>${py?'PYTHON':group}</small><h1>${title}</h1>
  <p>${title} 기초부터 실무까지<br><b>프로젝트로 완성하는 ${departments[dept][0]} 과정</b></p>
  <div>${plan.join(' · ')}<br>단계별 연습과 개인 과제를 통해 배운 내용을 직접 적용해 보세요.</div></section>
- <div class="inner"><div class="stats">${stats.map((s,i)=>`<div>${['교육기간','강의시간','난이도','인원'][i]}<b>${s}</b></div>`).join('')}<button data-action="call">전화상담<b>1588.5890</b></button></div>
+ <div class="inner"><div class="stats">${stats.map((s,i)=>`<div>${['교육기간','강의시간','난이도','인원'][i]}<b>${s}</b></div>`).join('')}<a href="tel:${mainPhone}">전화상담<b>${mainPhone}</b></a></div>
  <h2>이런 분들께 추천해요!</h2><p>${title} 학습을 시작하는 입문자 &nbsp; · &nbsp; 실무 프로젝트를 준비하는 취업 준비생 &nbsp; · &nbsp; ${group} 분야로 전환을 원하는 재직자</p>
  <h2>${title} 과정의 핵심 포인트</h2><div class="points">${plan.map((p,i)=>`<div><small>POINT.0${i+1}</small><b>${p}</b></div>`).join('')}</div>
  <button class="primary" data-fee="1">수강료와 개강일 문의하기 &nbsp; →</button>
@@ -376,7 +377,7 @@ function render(){
  scrollTo(0,0);onScroll();
 }
 function mobileMenu(){
- popup(logo,'<div class="drawerQuick">'+shortcuts()+'</div>'+menu.map(([name,url,groups],i)=>groups.length?`<details><summary>${name}</summary><a href="#${url}">${name} 전체보기 &nbsp; ›</a>${groupLinks(i)}</details>`:topLink(name,url)).join('')+`<h4>가까운 지점 홈페이지 바로가기</h4><div class="branchList">${branches.map(([n],i)=>`<button data-branch="${i}">${n}</button>`).join('')}</div><button class="primary" data-action="call">1588.5890　전화 상담</button>`,'drawer');
+ popup(logo,'<div class="drawerQuick">'+shortcuts()+'</div>'+menu.map(([name,url,groups],i)=>groups.length?`<details><summary>${name}</summary><a href="#${url}">${name} 전체보기 &nbsp; ›</a>${groupLinks(i)}</details>`:topLink(name,url)).join('')+`<h4>가까운 지점 홈페이지 바로가기</h4><div class="branchList">${branches.map(([n],i)=>`<button data-branch="${i}">${n}</button>`).join('')}</div><a class="primary" href="tel:${mainPhone}">${mainPhone}　전화 상담</a>`,'drawer');
 }
 document.addEventListener('click',e=>{
  if(e.target===dialog && !e.target.closest('form') && (e.offsetX<0 || e.offsetY<0 || e.offsetX>dialog.offsetWidth || e.offsetY>dialog.offsetHeight)){dialog.close();return}
@@ -421,7 +422,7 @@ document.addEventListener('click',e=>{
  case 'list':$('.finder input').value='';searchRegular();break;
  case 'menu':mobileMenu();break;
  case 'branch':popup('전국지점 안내',locations(true));break;
- case 'call':popup('지점별 대표전화 안내',locations());break;
+ case 'call':popup('전화 상담 안내',`<a class="primary call-main" href="tel:${mainPhone}">대표번호　${mainPhone}</a><h3>지점별 직통전화</h3>`+locations());break;
  case 'expand':{
  const more=$('.curriculum').classList.toggle('more');
  el.setAttribute('aria-expanded',more);
