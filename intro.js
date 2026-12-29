@@ -5,7 +5,7 @@ function runningIntro(){
   ['AI · IT ACADEMY','NEXT','LEVEL','첫 코드부터 나만의 AI 서비스까지.<br>NEXT:LABS에서 개발을 시작하세요.','교육과정 둘러보기','data-jump="curriculum"'],
   ['ARTIFICIAL INTELLIGENCE','BUILD','WITH AI','데이터를 읽고 생성형 AI를 연결해<br>내 질문에 답하는 챗봇을 만들어 보세요.','AI 과정 보기',`href="#${departments[1][3]}"`],
   ['WEB DEVELOPMENT','FULL','STACK','화면 설계부터 서버 구축과 배포까지.<br>직접 만든 웹 서비스를 세상에 공개하세요.','웹·앱 개발 과정 보기',`href="#${departments[6][3]}"`],
-  ['CAREER TRACK','YOUR','FUTURE','수강생들이 만든 서비스가 궁금하다면<br>프로젝트와 사용 기술을 함께 살펴보세요.','포트폴리오 보기','data-jump="portfolio"']
+  ['CAREER TRACK','YOUR','FUTURE','직접 어떤 서비스를 만들 수 있을까요?<br>프로젝트 예시와 사용 기술을 살펴보세요.','포트폴리오 보기','data-jump="portfolio"']
  ];
  return `<section class="journey" aria-label="NEXT:LABS 아카데미 소개">
  <div class="stage">
@@ -15,13 +15,6 @@ function runningIntro(){
   <span></span><canvas class="fox" width="960" height="996"></canvas>
   <canvas class="wake" width="200" height="208"></canvas>
   <canvas class="spray" width="800" height="290"></canvas>
- </div>
- <div class="runbar">
- ${logo}
- <div role="navigation" aria-label="홈 메뉴" class="runlinks">
- <button data-scene="0">홈</button><button data-jump="among">에이몽</button><button data-jump="curriculum">교육과정</button><button data-jump="boot">국비지원</button><button data-jump="stories">취업후기</button><button data-jump="portfolio">프로젝트</button><a href="#${menu[4][1]}">학원소개</a>
- </div>
- <div class="runutils"><button data-jump="among">에이몽</button><button data-action="call">전화 상담</button><button data-action="menu" aria-label="전체 메뉴"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8h18M8 13h13M13 18h8" stroke="currentColor" stroke-linecap="round" stroke-width="1.7"/></svg></button></div>
  </div>
  <div class="headlines" aria-live="polite">
  ${chapters.map(([label,one,two,desc,cta,attr],i)=>{
@@ -38,6 +31,7 @@ function runningIntro(){
  <button class="motion" aria-label="애니메이션 일시정지"><svg viewBox="0 0 20 20"><path d="M5 4h3v12H5zm7 0h3v12h-3z" fill="currentColor"/></svg></button>
  <button class="auto-scenes" aria-label="장면 자동 전환" aria-pressed="false" title="장면 자동 전환"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 2m0-5v5h-5m5 4a8 8 0 0 1-14 4l-2-2m0 5v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>자동 전환</span></button>
  </div>
+ <span class="steer-tip" aria-hidden="true">↔　좌우로 드래그</span>
  <button class="recenter" hidden>정면으로</button>
  <div class="waypoints" role="group" aria-label="장면 선택">${chapters.map(([label],i)=>`<button aria-label="${i+1}번째 장면 ${label}" aria-pressed="${!i}" data-scene="${i}"><img src="assets/run/dial-${i}.webp" alt=""></button>`).join('')}</div>
  <button class="odometer" aria-label="다음 장면"><b>01 / 04</b><span>SCROLL ↓</span></button>
@@ -45,7 +39,7 @@ function runningIntro(){
 }
 
 function mountIntro(){
- const track=$('.journey'), stage=$('.stage'), dial=$('.odometer'), kids=$('.among');
+ const track=$('.journey'), stage=$('.stage'), dial=$('.odometer');
  const buttons=$$('.waypoints button'), chapters=$$('.chapter'), images=$$('.landscapes img');
  const media=matchMedia('(prefers-reduced-motion: reduce)');
  const controller=new AbortController();
@@ -213,9 +207,7 @@ function mountIntro(){
    autoAt=time+chapterSeconds;
   }
   const onScreen=relative<track.offsetHeight-1;
-  const showHeader=kids.getBoundingClientRect().bottom<=1;
-  if(!showHeader && header.classList.contains('expanded'))showMenu();
-  document.body.classList.toggle('past-intro',showHeader);
+
   if(visible!==onScreen){
    visible=onScreen;
    playback();
@@ -227,14 +219,8 @@ function mountIntro(){
   sync();
   playback();
  }
- function jump(target){
-  const block=$('.'+target);
-  block.scrollIntoView({block:'start',behavior:'instant'});
-  block.setAttribute('tabindex','-1');
-  block.focus({preventScroll:true});
- }
  function go(i){
-  if(i>=4)return jump('curriculum');
+  if(i>=4)return navigateSection('curriculum');
   if(i<0)return;
   const y=track.getBoundingClientRect().top+scrollY+(track.offsetHeight-stage.offsetHeight)*i/3;
   window.scrollTo({top:y,behavior:'instant'});
@@ -253,13 +239,14 @@ function mountIntro(){
   }
   if(el===center)drive(0);
   if(el===dial)go(scene+1);
-  if(el.dataset.jump)jump(el.dataset.jump);
+  if(el.dataset.jump)navigateSection(el.dataset.jump);
   if(el.dataset.scene)go(+el.dataset.scene);
  },options);
  const clamp=value=>Math.max(-1,Math.min(1,value));
  function drive(x){
   aim=clamp(x);
   center.hidden=Math.abs(aim)<.02;
+  $('.steer-tip').hidden=!center.hidden;
   if(paused)playback();
  }
  stage.addEventListener('pointerdown',e=>{
@@ -293,7 +280,7 @@ function mountIntro(){
  stage.addEventListener('pointerover',e=>{insideCTA=!!e.target.closest('.explore')},options);
  stage.addEventListener('pointerout',e=>{if(e.target.closest('.explore'))insideCTA=false},options);
  window.addEventListener('keydown',e=>{
-  if(dialog.open||stage.getBoundingClientRect().top<0||e.altKey||e.ctrlKey||e.metaKey)return;
+  if(dialog.open||scrollY>=track.offsetHeight-stage.offsetHeight+1||e.target.matches("input,textarea,select")||stage.getBoundingClientRect().top<0||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.code==='KeyA'||e.code==='KeyD'){
    const step=e.code==='KeyD'?1:-1;
    drive((Math.round(aim*3)+step)/3);

@@ -100,7 +100,7 @@ const menu = [
         ]
       ],
       [
-        "수강료 부담 없는 국비과정",
+        "국비지원 제도 안내",
         [
           [
             "국비과정 개강안내",
@@ -291,7 +291,7 @@ const menu = [
         ]
       ],
       [
-        "웹&앱개발 과정",
+        "웹·앱 개발 과정",
         [
           [
             "풀스택개발",
@@ -325,11 +325,11 @@ const menu = [
         "AI개발",
         [
           [
-            "바이브코딩 : Claude AI로..",
+            "Claude와 시작하는 바이브 코딩",
             "/2025/curriculum/ai/ai_dev/vibe_coding.asp"
           ],
           [
-            "AI Canvas로 .. 노코드 머신러닝",
+            "AI Canvas로 배우는 노코드 머신러닝",
             "/2025/curriculum/ai/ai_dev/ai_canvas.asp"
           ],
           [
@@ -346,7 +346,7 @@ const menu = [
             "/2025/curriculum/ai/life/chatgptAi.asp"
           ],
           [
-            "나만의 매력적인 AI컨텐츠 제작",
+            "나만의 매력적인 AI콘텐츠 제작",
             "/2025/curriculum/ai/life/aiContents.asp"
           ],
           [
@@ -367,7 +367,7 @@ const menu = [
             "/2025/curriculum/ai/contents/aiVideo.asp"
           ],
           [
-            "3D 브랜드 광고 컨텐츠 제작",
+            "3D 브랜드 광고 콘텐츠 제작",
             "/2025/curriculum/ai/contents/aiBlender.asp"
           ],
           [
@@ -392,7 +392,7 @@ const menu = [
         "AI업무자동화",
         [
           [
-            "일잘러.. ChatGPT 오피스 자동화",
+            "ChatGPT 오피스 자동화",
             "/2025/curriculum/ai/work/chatgptOffice.asp"
           ],
           [
@@ -421,7 +421,7 @@ const menu = [
             "/2025/curriculum/ai/marketing/automation.asp"
           ],
           [
-            "일잘러.. ChatGPT 데이터 스토리",
+            "ChatGPT 데이터 스토리",
             "/2025/curriculum/ai/marketing/dataStory.asp"
           ],
           [
@@ -668,30 +668,26 @@ const menu = [
     ]
   ],
   [
-    "수강료조회",
+    "수강료 상담",
     "/2025/customer/tuition.asp",
     [
       [
-        "수강료조회",
+        "수강료 상담",
         []
       ],
       [
         "무료상담",
         [
           [
-            "국비지원대상자 간편조회",
+            "국비지원 문의",
             "/2025/customer/ncs.asp"
           ],
           [
-            "온라인상담",
+            "상담 안내",
             "/2025/customer/online.asp"
           ],
           [
-            "카카오톡상담",
-            "https://open.kakao.com/o/sZPSV8Fi"
-          ],
-          [
-            "실시간방문예약",
+            "방문 상담 안내",
             "/2025/customer/reser.asp"
           ]
         ]
@@ -700,21 +696,21 @@ const menu = [
         "고객센터",
         [
           [
-            "시간표조회",
+            "시간표 문의",
             "/2025/customer/timetable.asp"
           ],
           [
-            "지점별위치조회",
+            "오시는 길",
             "/2025/customer/location.asp"
           ],
           [
-            "고객칭찬/불편접수",
+            "고객 문의",
             "/2025/customer/suggest.asp"
           ]
         ]
       ],
       [
-        "온라인결제",
+        "결제 문의",
         []
       ]
     ]
