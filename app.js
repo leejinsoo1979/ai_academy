@@ -4,7 +4,7 @@ const $ = (selector, root=document) => root.querySelector(selector);
 const $$ = (selector, root=document) => [...root.querySelectorAll(selector)];
 const icon = id => `<svg aria-hidden="true"><use href="#${id}"/></svg>`;
 const picture = (id,alt='') => `<img src="assets/${id}.webp" alt="${alt}" loading="lazy">`;
-const logo = `<a href="#/" class="logo" aria-label="NEXT:LABS 홈"><span>NEXT<i>:</i>LABS</span></a>`;
+const logo = `<a href="#/" class="logo" aria-label="NEXT:LABS 홈"><span>NEXT:LABS</span></a>`;
 const dialog = $('dialog');
 const gangnamAddress='서울특별시 강남구 언주로97길 7, 3~5F';
 const branches=[
