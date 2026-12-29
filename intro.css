@@ -27,16 +27,16 @@
 .chaser{
  position:absolute;z-index:-1;pointer-events:none;
  height:min(77dvh,51vw);aspect-ratio:960/996;
- left:63%;bottom:12%;
+ left:60%;bottom:12%;
  transform-origin:50% 95%;
  transform:translateX(calc(-50% + var(--travel,0px))) scale(var(--depth,1)) rotate(var(--lean,0deg));
  will-change:transform;
- transition:left .95s cubic-bezier(.17,.67,.2,1),height .9s;
+
 }
-.flip .chaser{left:35%;height:min(72dvh,47vw)}
+
 .chaser canvas{
  width:100%;height:100%;display:block;position:relative;
- background:url(assets/run/fox.webp) center/contain no-repeat;
+ background:url(assets/run/fox.webp?v=3) center/contain no-repeat;
  filter:drop-shadow(1px -2px 3px #ffe9ac88);
 }
 .chaser canvas.ready{background:none}
@@ -64,16 +64,16 @@
  transition:opacity .5s .23s,transform .62s .23s,filter .55s .23s;
  text-shadow:0 .1em .6em #19123562;
 }
-.chapter.east{left:56.6%}
+.flip .chapter{left:59%}
 .chapter[inert]{opacity:0;pointer-events:none;transform:translate(-4vw,-50%);filter:blur(6px);transition-delay:0s;transition-duration:.28s}
-.chapter.east[inert]{transform:translate(4vw,-50%)}
+.flip .chapter[inert]{transform:translate(4vw,-50%)}
 .chapter small{display:inline-flex;align-items:center;gap:.7em;padding:.53em 1.1em;font:700 clamp(10px,.75vw,15px)/1.25 monospace;letter-spacing:.12em}
 .chapter small:before{content:"";width:.62em;aspect-ratio:1;border-radius:50%;background:#ffa5c2;box-shadow:0 0 9px #ffa5c2}
 .chapter:nth-child(2) small:before{background:#ffc547}
 .chapter:nth-child(3) small:before{background:#70faff}
 .chapter:nth-child(4) small:before{background:#a0ffa4}
 .chapter h1{
- font:400 min(6.74vw,11.8dvh)/.865 Archivo,Pretendard,sans-serif;letter-spacing:-.014em;
+ font:400 min(6.22vw,11.8dvh)/.865 Archivo,Pretendard,sans-serif;letter-spacing:-.014em;
  transform-origin:0 center;transform:scaleX(1.20);margin:.2em 0 .235em -.035em;
  text-shadow:0 .035em .18em #1c13312a;
 }
@@ -96,7 +96,8 @@
 }
 .waypoints img{border-radius:50%;height:100%}
 .waypoints button[aria-pressed=true]{transform:scale(1.2);box-shadow:0 0 0 2px white,0 4px 18px #15144d70}
-.motion{position:absolute;bottom:3.5%;left:var(--edge);height:38px}
+.run-options{position:absolute;bottom:3.5%;left:var(--edge);display:flex;gap:8px;align-items:center}
+.motion{height:38px}
 .odometer{
  position:absolute;bottom:3%;right:var(--edge);width:clamp(92px,7.5vw,150px);aspect-ratio:1;
  display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -123,8 +124,8 @@
  .runutils button{height:40px}
 }
 @media(max-aspect-ratio:1/1){
- .chaser,.flip .chaser{height:min(49dvh,78vw);left:54%;bottom:12.4%}
- .chapter,.chapter.east{top:13%;left:6%;transform:none}
+ .chaser{height:min(49dvh,78vw);left:54%;bottom:12.4%}
+ .chapter,.flip .chapter{top:13%;left:6%;transform:none}
  .chapter[inert]{transform:translateY(-22px)}
  .chapter h1{font-size:min(10vw,7.9dvh)}
  .chapter p{font-size:clamp(14px,2vw,20px)}
@@ -132,7 +133,7 @@
  .stage:before{background:linear-gradient(170deg,#092b635e 12%,#12235129 45%,transparent 68%,#1e184533)}
  .stage.flip:before{transform:none}
  .waypoints{bottom:max(4%,env(safe-area-inset-bottom))}
- .motion{bottom:max(4%,env(safe-area-inset-bottom))}
+ .run-options{bottom:max(4%,env(safe-area-inset-bottom))}
  .odometer{bottom:max(3%,env(safe-area-inset-bottom));width:74px;font-size:12px}
  .explore{margin-top:1.1em}
 }
@@ -142,11 +143,11 @@
  .runbar .logo span{width:116px}
  .runutils button{height:38px;padding-inline:1.2em}
  .runutils [data-action=menu]{padding:0}
- .chapter,.chapter.east{top:max(75px,11%);left:6%}
+ .chapter,.flip .chapter{top:max(75px,11%);left:6%}
  .chapter h1{font-size:min(12vw,6.95dvh)}
  .chapter p{font-size:min(3.9vw,1.97dvh);line-height:1.44}
  .explore{font-size:13px;gap:1em;padding:.45em .45em .45em 1.25em;margin-top:1.1em}
- .chaser,.flip .chaser{left:52%;height:43dvh}
+ .chaser{left:52%;height:43dvh}
  .waypoints button{width:clamp(34px,10vw,46px)}
  .motion{height:34px}
  .odometer{width:58px;font-size:10px;bottom:3.2%}
@@ -161,7 +162,7 @@
  .explore{font-size:11px;margin-top:1em}
  .waypoints button,.motion{width:32px;height:32px}
  .odometer{width:60px;font-size:10px}
- .chaser,.flip .chaser{height:70dvh;bottom:15%}
+ .chaser{height:70dvh;bottom:15%}
 }
 .chaser .wake{
  position:absolute;top:92%;left:0;transform:scaleY(-1);transform-origin:50% 50%;
@@ -172,11 +173,11 @@
 .chaser .spray{position:absolute;bottom:-10%;left:0;height:35%;background:none;filter:none}
 @media(max-width:600px) and (orientation:portrait){
  .chapter h1{font-size:min(11.9vw,6.95dvh)}
- .chaser,.flip .chaser{height:44dvh}
+ .chaser{height:44dvh}
 }
 @media(max-height:600px) and (orientation:portrait){
  .chapter small{display:none}
- .chaser,.flip .chaser{height:42dvh}
+ .chaser{height:42dvh}
 }
 
 /* A:MONG */
@@ -245,11 +246,35 @@
 }
 .landing .quick{padding-top:calc(var(--bar) + 48px)}
 .landscapes{will-change:transform}
-.chaser .fox{background-position:13% center}
+.chaser .fox{background-position:center center}
 .chaser .fox{filter:drop-shadow(1px -2px 3px #fff0b59c) saturate(1.08) contrast(1.035)}
 .frost .chaser .fox{filter:drop-shadow(-3px -2px 5px #80ebffb3) saturate(.96) brightness(.96)}
 .chaser .wake{opacity:.42;filter:blur(3px)}
 .dry .chaser .wake{opacity:.42;filter:brightness(.16) blur(6px)}
 
-.stage:active{cursor:grabbing}
+.stage{cursor:grab}
+.stage.dragging{cursor:grabbing}
 .stage .headlines{user-select:none}
+
+.auto-scenes,.recenter{
+ display:flex;align-items:center;justify-content:center;gap:6px;
+ height:38px;padding:0 14px;border:1px solid #ffffff60;border-radius:99px;
+ color:white;background:#17223d47;backdrop-filter:blur(12px);
+ font-size:13px;font-weight:650;
+}
+.auto-scenes[aria-pressed=true]{background:white;color:#17162b}
+.auto-scenes svg{width:17px;height:17px}
+.recenter{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);height:32px}
+.recenter[hidden]{display:none}
+@media(max-width:620px),(max-height:540px){
+ .run-options{gap:4px;left:3vw}
+ .auto-scenes,.run-options .motion{width:33px;height:33px;padding:0}
+ .auto-scenes span{display:none}
+ .recenter{bottom:11%;height:28px;font-size:12px}
+}
+@media(max-width:370px){
+ .run-options{left:2vw;gap:3px}
+ .waypoints{gap:7px}
+ .waypoints button{width:30px}
+ .auto-scenes,.run-options .motion{width:29px;height:29px}
+}

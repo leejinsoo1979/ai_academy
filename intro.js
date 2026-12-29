@@ -26,7 +26,7 @@ function runningIntro(){
  <div class="headlines" aria-live="polite">
  ${chapters.map(([label,one,two,desc,cta,attr],i)=>{
   const tag=attr.startsWith('href')?'a':'button';
-  return `<div class="chapter ${i%2?'east':''}" ${i?'inert':''}>
+  return `<div class="chapter" ${i?'inert':''}>
    <small>0${i+1} &nbsp; ${label}</small>
    <h1>${one}<br>${two}</h1>
    <p>${desc}</p>
@@ -34,7 +34,11 @@ function runningIntro(){
   </div>`;
  }).join('')}
  </div>
+ <div class="run-options">
  <button class="motion" aria-label="애니메이션 일시정지"><svg viewBox="0 0 20 20"><path d="M5 4h3v12H5zm7 0h3v12h-3z" fill="currentColor"/></svg></button>
+ <button class="auto-scenes" aria-label="장면 자동 전환" aria-pressed="false" title="장면 자동 전환"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11a8 8 0 0 1 14-4l2 2m0-5v5h-5m5 4a8 8 0 0 1-14 4l-2-2m0 5v-5h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg><span>자동 전환</span></button>
+ </div>
+ <button class="recenter" hidden>정면으로</button>
  <div class="waypoints" role="group" aria-label="장면 선택">${chapters.map(([label],i)=>`<button aria-label="${i+1}번째 장면 ${label}" aria-pressed="${!i}" data-scene="${i}"><img src="assets/run/dial-${i}.webp" alt=""></button>`).join('')}</div>
  <button class="odometer" aria-label="다음 장면"><b>01 / 04</b><span>SCROLL ↓</span></button>
  </div></section>`;
@@ -54,15 +58,15 @@ function mountIntro(){
   start:Math.random(),side:Math.random()*2-1,glint:Math.random(),size:.3+Math.random()
  }));
  const drawRoad=sprintRoad(fx,particles);
- const play=$('.motion');
+ const play=$('.motion'),autoButton=$('.auto-scenes'),center=$('.recenter');
  const views=new Map();
  const angles=[0,24,48,74];
  const strideRate=3.25; // full gait cycles per second
  const chapterSeconds=6.4;
  let scene=0,previous=0,paused=media.matches,visible=true,raf,last=0,width,height;
- let time=0,distance=0,changedAt=-1,autoAt=chapterSeconds,scrollChapter=-1;
- let steer=0,lane=0,aim=0,manualUntil=0,orbit=0;
- let drag,key=0,insideCTA=false,revealing=false;
+ let time=0,distance=0,forward=0,across=0,changedAt=-1,autoAt=chapterSeconds,scrollChapter=-1;
+ let steer=0,lane=0,aim=0,orbit=0,automatic=false;
+ let drag,insideCTA=false,revealing=false;
 
  function loadView(angle){
   const img=new Image();
@@ -73,18 +77,14 @@ function mountIntro(){
    }
    if(!raf)playback();
   },options);
-  img.src=angle?`assets/run/view${angle}.webp`:'assets/run/stride.webp';
+  img.src=angle?`assets/run/view${angle}.webp?v=3`:'assets/run/stride.webp?v=3';
  }
  function drawPose(angle,phase){
   const image=views.get(angle);
   if(!image)return;
-  if(!angle){
-   const frame=Math.floor(phase*24);
-   ctx.drawImage(image,frame%6*680,Math.floor(frame/6)*996,680,996,37,0,680,996);
-  }else{
-   const frame=Math.round(phase*16)%16;
-   ctx.drawImage(image,frame%4*500,Math.floor(frame/4)*550,500,550,10,12,940,1034);
-  }
+  const frame=Math.round(phase*16)%16;
+  const w=image.naturalWidth/4,h=image.naturalHeight/4;
+  ctx.drawImage(image,frame%4*w,Math.floor(frame/4)*h,w,h,10,12,940,1034);
  }
  function drawFox(){
   if(!views.has(0))return;
@@ -94,7 +94,7 @@ function mountIntro(){
   while(orbit>0 && amount<[.12,.41,.72][orbit-1])orbit--;
   const requested=angles[orbit]*Math.sign(steer);
   const view=views.has(requested)?requested:0;
-  const phase=(time*strideRate+22/24)%1;
+  const phase=(time*strideRate+15/16)%1;
   ctx.clearRect(0,0,960,996);
   drawPose(view,phase);
   if(runner.dataset.angle!==String(view))runner.dataset.angle=view;
@@ -129,7 +129,7 @@ function mountIntro(){
   const dt=last&&!paused?Math.min(.08,(now-last)/1000):0;
   last=now;
   time+=dt;
-  if(time>=autoAt && !insideCTA && !$('.chapter:not([inert]) .explore:focus-visible')){
+  if(automatic && time>=autoAt && !insideCTA && !$('.chapter:not([inert]) .explore:focus-visible')){
    change((scene+1)%chapters.length);
    autoAt=time+chapterSeconds;
   }
@@ -146,29 +146,33 @@ function mountIntro(){
    }
   }
   const rush=Math.max(0,1-since/.88);
-  distance+=dt*(5.4+3.7*rush);
-  const manual=key||drag?.horizontal||time<manualUntil;
-  const path=Math.sin(time*1.06)*.83+Math.sin(time*2.12)*.16;
-  const target=key||(manual?aim:path);
-  // Steer into a bend before the body crosses the road. Let the chase camera
-  // catch up a little later, rather than pinning the runner to the horizon.
-  const bend=Math.sin(time*1.06+.44)*Math.min(1,time*.94)*.93;
-  const crossing=Math.max(0,1-Math.max(0,since-.54)/.58);
-  const desired=manual?target:bend*(1-crossing)+(scene%2?-1:1)*crossing;
-  steer+=(desired-steer)*(1-Math.exp(-dt*8));
-  lane+=(target-lane)*(1-Math.exp(-dt*3.7));
+  // Only explicit input steers the camera. Neither the clock nor a chapter
+  // transition changes the selected view or moves the runner to a new lane.
+  const approach=(value,rate)=>Math.abs(aim-value)<.001||paused
+   ?aim:aim+(value-aim)*Math.exp(-dt*rate);
+  steer=approach(steer,13);
+  lane=approach(lane,10);
+  // Integrate the two components separately to keep the ground continuous
+  // while rotating the camera, even after a long straight run.
+  const travel=dt*(5.4+3.7*rush);
+  const yaw=steer*angles[3]*Math.PI/180;
+  distance+=travel;
+  forward+=travel*Math.cos(yaw);
+  across+=travel*Math.sin(yaw);
   const portrait=height>=width;
-  const swing=portrait ? .17 : .117;
-  const room=portrait?Math.min(1,width/height*2.1):1;
-  const shift=(lane*swing+.016*Math.sin(time*2.12))*room;
-  const scale=1-.06*Math.abs(steer)+.054*Math.sin(time*1.57)+.07*rush;
+  const swing=portrait?Math.min(.18,width/height*.36):(lane<0 ? .354 : .18);
+  const shift=lane*swing;
+  const scale=1-.045*Math.abs(steer);
+  const right=stage.classList.contains('flip');
+  if(lane<-.29&&!right)stage.classList.add('flip');
+  if(lane>-.20&&right)stage.classList.remove('flip');
   chaser.style.setProperty('--travel',shift*width+'px');
   chaser.style.setProperty('--depth',scale);
   chaser.style.setProperty('--lean',(-steer*3.5)+'deg');
-  const roll=-2.1*steer+.42*Math.sin(time*2.3);
+  const roll=-1.7*steer;
   const pan=steer*.084-lane*.039;
   sky.style.transform=`translate3d(${pan*100}%,${.8*Math.sin(time*1.97)}%,0) rotate(${roll}deg) scale(${1.08+Math.abs(pan)*2.1+.07*rush+.024*Math.sin(time*1.57)})`;
-  drawRoad(width,height,time,distance,steer,scene,previous,paused?1:Math.min(1,since/.62));
+  drawRoad(width,height,time,distance,forward,across,steer,scene,previous,paused?1:Math.min(1,since/.62));
   drawFox();
   if(!paused&&visible&&!document.hidden&&!dialog.open)raf=requestAnimationFrame(drawFrame);
  }
@@ -186,7 +190,6 @@ function mountIntro(){
   scene=i;
   images.forEach(img=>img.style.removeProperty('mask-image'));
   revealing=!paused&&!media.matches;
-  stage.classList.toggle('flip',i%2===1);
   stage.classList.toggle('dry',i===1||i===2);
   stage.classList.toggle('frost',i===3);
   if(paused)playback();
@@ -242,6 +245,13 @@ function mountIntro(){
   const el=e.target.closest('button,a');
   if(!el)return;
   if(el===play){paused=!paused;playback()}
+  if(el===autoButton){
+   automatic=!automatic;
+   autoButton.setAttribute('aria-pressed',String(automatic));
+   autoAt=time+chapterSeconds;
+   if(automatic&&paused){paused=false;playback()}
+  }
+  if(el===center)drive(0);
   if(el===dial)go(scene+1);
   if(el.dataset.jump)jump(el.dataset.jump);
   if(el.dataset.scene)go(+el.dataset.scene);
@@ -249,54 +259,62 @@ function mountIntro(){
  const clamp=value=>Math.max(-1,Math.min(1,value));
  function drive(x){
   aim=clamp(x);
-  manualUntil=time+2;
+  center.hidden=Math.abs(aim)<.02;
+  if(paused)playback();
  }
  stage.addEventListener('pointerdown',e=>{
-  if(!e.isPrimary||e.target.closest('a,button')||paused)return;
-  drag={id:e.pointerId,x:e.clientX,y:e.clientY,horizontal:false};
+  if(!e.isPrimary||e.button!==0||e.target.closest('a,button'))return;
+  drag={id:e.pointerId,x:e.clientX,y:e.clientY,start:aim,horizontal:false};
  },options);
  stage.addEventListener('pointermove',e=>{
-  if(paused||!e.isPrimary)return;
+  if(!e.isPrimary)return;
   if(drag&&drag.id===e.pointerId){
    const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
    if(!drag.horizontal&&Math.abs(dx)>8&&Math.abs(dx)>Math.abs(dy)){
     drag.horizontal=true;
+    stage.classList.add('dragging');
     stage.setPointerCapture(e.pointerId);
    }
-   if(drag.horizontal)drive((e.clientX/width-.5)*2.7);
-  }else if(e.pointerType==='mouse'&&!e.target.closest('a,button')){
-   drive((e.clientX/width-.5)*2.5);
+   if(drag.horizontal){
+    const value=drag.start+dx/(width*.32);
+    drive(Math.abs(value)<.105?0:value);
+    if(Math.abs(value)>1){drag.x=e.clientX;drag.start=aim}
+   }
   }
  },options);
- function release(){drag=null}
+ function release(){
+  if(drag?.horizontal)stage.classList.remove('dragging');
+  drag=null;
+ }
  stage.addEventListener('pointerup',release,options);
  stage.addEventListener('pointercancel',release,options);
  stage.addEventListener('lostpointercapture',release,options);
- stage.addEventListener('pointerleave',e=>{
-  if(e.pointerType==='mouse'&&!drag?.horizontal)manualUntil=0;
- },options);
+ stage.addEventListener('pointerleave',()=>{if(!drag?.horizontal)release()},options);
  stage.addEventListener('pointerover',e=>{insideCTA=!!e.target.closest('.explore')},options);
  stage.addEventListener('pointerout',e=>{if(e.target.closest('.explore'))insideCTA=false},options);
  window.addEventListener('keydown',e=>{
   if(dialog.open||stage.getBoundingClientRect().top<0||e.altKey||e.ctrlKey||e.metaKey)return;
   if(e.code==='KeyA'||e.code==='KeyD'){
-   key=e.code==='KeyD'?1:-1;
+   const step=e.code==='KeyD'?1:-1;
+   drive((Math.round(aim*3)+step)/3);
    return;
   }
+  if(e.key==='Escape')drive(0);
   if(e.key==='ArrowRight'||e.key==='ArrowLeft'){
    go(scene+(e.key==='ArrowRight'?1:-1));
    if(e.target.closest('.waypoints'))buttons[scene].focus({preventScroll:true});
   }
  },options);
- window.addEventListener('keyup',e=>{
-  if(e.code==='KeyA'||e.code==='KeyD')key=0;
- },options);
- window.addEventListener('blur',()=>{key=0;release()},options);
+ window.addEventListener('blur',release,options);
  window.addEventListener('scroll',sync,{passive:true,...options});
  window.addEventListener('resize',resize,options);
  document.addEventListener('visibilitychange',playback,options);
  dialog.addEventListener('close',playback,options);
- media.addEventListener('change',()=>{paused=media.matches;playback()},options);
+ media.addEventListener('change',()=>{
+  paused=media.matches;
+  if(paused){automatic=false;autoButton.setAttribute('aria-pressed','false')}
+  playback();
+ },options);
  loadView(0);
  resize();
  return ()=>{
@@ -356,7 +374,7 @@ function sprintRoad(fx,particles){
     const z=(mark-run+(side>0 ? .44 : .98))*spacing+.42;
     if(z<.75||z>13)continue;
     const v=1/z;
-    const x=w*(.5+turn*.145+(side*(.81+.092*Math.cos(mark*4+side))-turn*.22)*v);
+    const x=w*(.5+turn*.44+(side*(.81+.092*Math.cos(mark*4+side))-turn*1.28)*v);
     const y=h*(.565+.43*v);
     const ph=Math.min(h,1.4*w)*scale*(1+.21*Math.sin(mark*17+side))*v;
     const pw=ph*ratio;
@@ -364,7 +382,9 @@ function sprintRoad(fx,particles){
     fx.save();
     fx.translate(x,y);
     fx.scale(-side,1);
-    fx.globalAlpha=opacity*Math.min(1,(13-z)*.21,Math.max(0,(z-.75)*3),v*4.2);
+    // In profile the near roadside passes behind the runner's silhouette.
+    const clearance=1-Math.max(0,side*turn)*Math.min(1,Math.max(0,(v-.24)*2.6));
+    fx.globalAlpha=opacity*clearance*Math.min(1,(13-z)*.21,Math.max(0,(z-.75)*3),v*4.2);
     fx.fillStyle='rgba(35,20,65,.21)';
     fx.beginPath();
     fx.ellipse(0,-ph*.022,pw*.53,ph*.045,0,0,Math.PI*2);
@@ -379,7 +399,7 @@ function sprintRoad(fx,particles){
    }
   }
  }
- return (w,h,t,distance,turn,scene,previous,blend)=>{
+ return (w,h,t,distance,forward,across,turn,scene,previous,blend)=>{
   fx.clearRect(0,0,w,h);
   const dry=scene===1||scene===2;
   const tile=texture(dry);
@@ -390,12 +410,15 @@ function sprintRoad(fx,particles){
   for(let row=Math.floor(h*.62);row<h;row+=step){
    const v=(row-horizon)/(h-horizon);
    const span=Math.min(800,266/v);
-   const z=(1/v+distance)*241;
+   const z=(1/v+forward)*241;
    const y=z%1024;
    const dy=step*241/((h-horizon)*v*v);
-   const u=(1024-span)*.5+turn*(110-90*v);
+   const u=(((1024-span)*.5+across*132)%1024+1024)%1024;
    fx.globalAlpha=Math.min(1,v*v*2.4)*(dry ? .76 : .86);
-   fx.drawImage(tile,u,y,span,Math.max(1,dy),0,row,w,step);
+   const slice=Math.min(span,1024-u),split=w*slice/span;
+   const thickness=Math.min(1024-y,Math.max(1,dy));
+   fx.drawImage(tile,u,y,slice,thickness,0,row,split,step);
+   if(slice<span)fx.drawImage(tile,0,y,span-slice,thickness,split,row,w-split,step);
   }
   fx.lineCap='round';
   for(const p of particles){

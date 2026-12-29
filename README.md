@@ -7,11 +7,11 @@
 - index.html에 화면 뼈대와 아이콘을 넣었습니다.
 - menu.js에 상단 메뉴와 교육과정 이름, 이동 경로를 정리했습니다.
 - app.js가 메뉴와 페이지, 상담 양식의 동작을 제어합니다. 주소에서 # 다음 부분이 내부 페이지 경로입니다.
-- intro.js와 intro.css는 첫 화면의 달리기 애니메이션을 담당합니다. 여우는 자동으로 방향을 바꾸며 6.4초마다 다른 장소로 이동합니다. 마우스 이동, 가로 드래그 또는 A·D 키로 방향을 조절할 수 있습니다. 세로 스크롤, 좌우 방향키 또는 하단 버튼으로 장소를 선택합니다. 기기의 동작 줄이기 설정을 사용하면 정지 상태로 시작합니다.
+- intro.js와 intro.css는 첫 화면의 달리기 애니메이션을 담당합니다. 가로로 드래그하거나 A·D 키를 누르면 시점이 바뀌고 손을 떼면 그대로 유지됩니다. 정면으로 버튼이나 Esc 키로 초기 시점으로 돌아갑니다. 세로 스크롤, 좌우 방향키 또는 하단 버튼으로 장소를 선택합니다. 자동 전환을 켜면 6.4초마다 장소가 바뀝니다. 기기의 동작 줄이기 설정을 사용하면 정지 상태로 시작합니다.
 - assets/run에 네 장소의 배경과 길가 소품, Blender로 렌더링한 여우의 후면과 좌우 24도·48도·74도 동작 시트, 장면 썸네일, Archivo Black 글꼴과 라이선스를 담았습니다.
 - style.css에 PC·태블릿·모바일별 레이아웃이 있습니다.
 - assets에 생성한 WebP 이미지 36개와 Pretendard 가변 글꼴 및 라이선스를 담았습니다.
-- desktop.jpg와 mobile.jpg는 첫 화면, career-preview.jpg와 career-mobile.jpg는 마지막 장면, interview-preview.jpg는 인터뷰 미리보기입니다.
+- desktop.jpg와 mobile.jpg는 첫 화면, fox-preview.jpg는 여우의 옆모습, career-preview.jpg와 career-mobile.jpg는 마지막 장면, interview-preview.jpg는 인터뷰 미리보기입니다.
 - image-prompts.md에는 인물 사진을 제작할 때 사용한 프롬프트와 각 이미지의 위치가 있습니다.
 
 ## 데모 범위
