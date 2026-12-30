@@ -1,14 +1,17 @@
 'use strict';
 
 const courseById=new Map(agentCourses.map(c=>[c.id,c]));
-const labGroups=[
- ['추천',['path','m2','founder']],
+const audienceGroups=[
  ['초등학생',['path','city']],
  ['중학생',['m1','m2','m3']],
  ['고등학생 · 대학생',['newsroom','research']],
  ['직장인 · 창업가',['office','founder']],
  ['중장년 · 실버',['mentor','senior']],
- ['전체 11개',agentCourses.map(c=>c.id)]
+];
+const labGroups=[
+ ['추천',['path','m2','founder']],
+ ...audienceGroups,
+ ['전체 '+agentCourses.length+'개',agentCourses.map(c=>c.id)]
 ];
 let labGroup=0;
 const labCatalog=agentCourses.map(c=>[c.name+' · '+c.agent,'/agents/'+c.id,'AI 에이전트',c.keywords+' '+c.mission+' '+c.tools]);
@@ -57,7 +60,7 @@ function labCourse(c){
  const count=c.rows.length;
  return `<article class="lab-page" data-course="${c.id}">
  <div class="wrap lab-cover">
- <div><a class="lab-back" href="#/agents">←　AI 에이전트 과정</a>
+ <div><a class="lab-back" href="academy/paths.html">←　전체 과정 보기</a>
  ${label(c.name+'　/　'+count+'주 · 주 1회 '+c.dur+'분')}
  <h1>${c.agent}</h1><p>${c.mission}</p>
  <div class="lab-buttons"><button class="action" data-lesson=".lab-sim">실습해 보기<span>↓</span></button>
@@ -74,7 +77,7 @@ function labCourse(c){
  </section>
  <section class="wrap lab-proof"><div>${label('FINAL TEST')}<h2>마지막 실습</h2><p>${c.test}</p></div>
  <div>${label('GROUND RULES')}<h2>수업에서 지킬 약속</h2><p>${c.control}</p></div></section>
- <div class="wrap lab-end">${btn('다른 과정 보기','href="#/agents"','outline')}${['path','city','m1','m2','m3'].includes(c.id)?btn('에이몽 코딩 앱','href="academy/among.html"'):''}${['office','founder','mentor','research'].includes(c.id)?btn('GlowUS 체험',`href="${academyLink('glowus')}"`,'outline'):''}${callBtn}</div>
+ <div class="wrap lab-end">${btn('다른 과정 보기','href="academy/paths.html"','outline')}${['path','city','m1','m2','m3'].includes(c.id)?btn('에이몽 코딩 앱','href="academy/among.html"'):''}${['office','founder','mentor','research'].includes(c.id)?btn('GlowUS 체험',`href="${academyLink('glowus')}"`,'outline'):''}${callBtn}</div>
  </article>`;
 }
 document.addEventListener('click',e=>{

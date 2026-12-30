@@ -210,27 +210,29 @@ document.addEventListener('click',e=>{
 });
 
 function learningGuide(){
- return `<section class="wrap course-guide" id="paths">
- ${intro('FIND YOUR COURSE','지금 필요한 수업 찾기',btn('전체 과정 보기','href="#/agents"','outline'))}
- <div class="course-match">
- <div><label for="courseChoice">누구를 위한 수업인가요?</label>
- <select id="courseChoice">${agentCourses.map(c=>`<option value="${c.id}">${c.name}</option>`).join('')}</select>
- <fieldset><legend>어디서부터 시작할까요?</legend>
- ${['처음 배워요','기초를 실습할래요','더 어려운 과제에 도전할래요'].map((x,i)=>`<label><input type="radio" name="experience" value="${i}" ${i?'':'checked'}> ${x}</label>`).join('')}</fieldset>
- </div>
- <div class="match-card" aria-live="polite">${guideResult(agentCourses[0],0)}</div></div></section>`;
+ const groups=[['전체',agentCourses.map(c=>c.id)],...audienceGroups];
+ const clockIcon='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+ return `<section class="wrap course-guide" id="paths" aria-labelledby="course-heading">
+ ${label('NEXT:LAB　/　COURSES')}<h2 id="course-heading">AI 에이전트 교육과정</h2>
+ <div class="course-tabs" role="group" aria-label="대상별 과정 보기">${groups.map(([title,ids],i)=>
+  `<button aria-pressed="${!i}" data-audience="${ids.join(' ')}">${title}<small>${ids.length}</small></button>`).join('')}</div>
+ <div class="course-shelf">${agentCourses.map((c,i)=>`<a class="course-card" href="#/agents/${c.id}" data-id="${c.id}">
+ <div class="course-shot">${coursePhoto(c,false,i===0)}</div>
+ <div class="course-copy">
+ <small>${c.name}</small>
+ <h3>${c.agent}</h3><p>${c.summary}</p>
+ <div class="course-info"><span>${clockIcon}${c.rows.length}주 · 주 1회 ${c.dur}분</span><b>과정 보기 ${arrow}</b></div>
+ </div></a>`).join('')}</div>
+ <p class="lab-credit">수업을 설명하기 위해 AI로 만든 이미지입니다.</p></section>`;
 }
-function guideResult(c,level){
- return `<img loading="lazy" width="600" height="400" src="assets/lab/${photoId(c)}-sm.webp" alt="${c.alt}">
- <div><small>${c.rows.length}주　·　주 1회 ${c.dur}분</small><h3>${c.agent}</h3>
- <b>이번 단계의 과제</b><p>${c.level[level]}</p><b>완성할 작품</b><p>${c.outcome}</p>
- <a class="lesson-link" href="#/agents/${c.id}">체험과 주차별 계획 보기 ${arrow}</a></div>`;
-}
-document.addEventListener('change',event=>{
- if(!event.target.closest('.course-match'))return;
- const c=courseById.get($('#courseChoice').value);
- $('.match-card').innerHTML=guideResult(c,Number($('[name=experience]:checked').value));
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-audience]');
+ if(!button)return;
+ markFilter(button);
+ const ids=button.dataset.audience.split(' ');
+ for(const card of $$('.course-card'))card.hidden=!ids.includes(card.dataset.id);
 });
+
 function teachingExamples(){
  return `<section class="wrap study-stages" id="mission">
  <div class="section-top"><div>${label('OUR APPROACH')}<h2>내가 만든 AI를 어떻게 믿을 수 있을까요?</h2></div></div>

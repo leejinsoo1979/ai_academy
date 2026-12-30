@@ -35,7 +35,7 @@
 
 - `academy/classroom.html`에서 여섯 가지 수업을 비교할 수 있습니다. 이미지 파일은 assets/classroom에 있고 제작 문구는 image-prompts.md에 있습니다.
 - `academy/glowus.html`의 주문 처리는 교육용 시뮬레이션입니다. 직원 설계서는 브라우저에서 작성해 복사합니다. 계정 생성, 외부 전송, 납품이나 결제는 실행하지 않습니다. 실제 제품은 [GlowUS](https://glowus.app/)와 [공식 가이드](https://glowus.app/docs/getting-started)에서 확인할 수 있습니다.
-- 과정 찾기는 courses.js의 각 수준별 시작 과제를 보여 줍니다. 기업교육 시나리오와 수업 갤러리 설명은 academy.js에서 수정합니다.
+- 과정 찾기는 11개 과정의 사진, 대상, 결과물과 수업 시간을 카드로 보여 줍니다. 대상별로 좁혀 보거나 카드에서 실습과 수준별 과제로 이동할 수 있습니다. 기업교육 시나리오와 수업 갤러리 설명은 academy.js에서 수정합니다.
 
 ## 에이몽 어린이 블록 코딩
 
